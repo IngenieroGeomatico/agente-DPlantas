@@ -1,0 +1,18 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "botanica",
+  "mcp": {
+    "servers": {
+      "plantas": {
+        "type": "local",
+        "command": ["uv", "run", "--project", "mcp-server", "--frozen", "plantas-mcp"],
+        "cwd": ".",
+        "codemode": false,
+        "timeout": {
+          "startup": 60000,
+          "catalog": 30000
+        }
+      }
+    }
+  }
+}

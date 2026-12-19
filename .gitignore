@@ -1,0 +1,21 @@
+# Entornos y cachés de Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+
+# Registros y temporales
+*.log
+*.tmp
+.DS_Store
+
+# Node
+node_modules/

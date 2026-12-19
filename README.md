@@ -1,2 +1,168 @@
-# agente-DPlantas
-Agente IA par el cuidado de las plantas
+# Agente DPlantas 🌿
+
+Agente de IA para el cuidado de plantas, construido sobre **OpenCode** + un **servidor MCP local** en Python. Responde en español sobre identificación, diagnóstico de problemas, plagas y enfermedades, reproducción/esquejes, cuidados culturales y toxicidad para mascotas, apoyándose en **fuentes científicas y oficiales abiertas** (sin claves API obligatorias) y citándolas.
+
+Ejemplos de preguntas que resuelve:
+
+- «Mi monstera se quedó sin raíces por podredumbre y tiene las hojas arrugadas, ¿cómo la recupero?»
+- «¿Cuál es la mejor época para esquejar un singonio confetti y qué es mejor, agua o sustrato mineral?»
+- «¿La lengua de suegra es tóxica para gatos?»
+- «Tengo mosquitas en el sustrato de mis plantas, ¿qué hago?»
+
+## Arquitectura
+
+```text
+.
+├── opencode.jsonc                  # Configuración OpenCode: agente por defecto + MCP "plantas"
+├── .opencode/
+│   ├── agents/botanica.md          # Agente primario (sin permisos de edición/shell)
+│   ├── commands/                   # Comandos slash: /diagnostico, /esqueje, /ficha-planta, /toxicidad, /cuidados
+│   └── skills/                     # 7 skills con protocolos y referencias (Markdown)
+│       ├── identificacion-taxonomica/
+│       ├── diagnostico-problemas/
+│       ├── plagas-enfermedades/
+│       ├── reproduccion-esquejes/
+│       ├── cuidados-culturales/
+│       ├── toxicidad-seguridad/
+│       └── evidencia-cientifica/
+└── mcp-server/                     # Servidor MCP local (FastMCP/MCPServer, Python 3.11+)
+    ├── pyproject.toml
+    ├── uv.lock
+    ├── src/plantas_mcp/
+    │   ├── server.py               # 5 herramientas MCP (stdio)
+    │   ├── taxonomy.py             # Resolución taxonómica y ficha consolidada
+    │   ├── normalize.py
+    │   ├── http.py                 # Cliente httpx con caché TTL y reintentos
+    │   └── sources/                # GBIF, Catalogue of Life, iNaturalist, Wikipedia,
+    │                               # OpenAlex, Europe PMC, ASPCA, lectura web/PDF
+    └── tests/                      # Pruebas unitarias + integración (APIs reales y stdio)
+```
+
+## Requisitos
+
+- [OpenCode](https://opencode.ai/) (probado con v2.5.0).
+- [uv](https://docs.astral.sh/uv/) y Python ≥ 3.11 (uv gestiona el entorno; el proyecto se ha probado con Python 3.13).
+- Conexión a internet para consultar las APIs (las respuestas se cachean en memoria mientras el servidor está activo).
+- No se necesita ninguna clave API. Opcionalmente se puede definir `OPENALEX_MAILTO` (buena práctica de cortesía con OpenAlex) o `OPENALEX_API_KEY`.
+
+## Instalación y uso
+
+```bash
+# 1. Crear el entorno e instalar dependencias del servidor MCP
+cd mcp-server
+uv sync
+cd ..
+
+# 2. Abrir OpenCode dentro de la raíz del repositorio
+opencode
+```
+
+`opencode.jsonc` fija el agente `botanica` como agente por defecto y registra el servidor MCP `plantas` con:
+
+```jsonc
+"command": ["uv", "run", "--project", "mcp-server", "--frozen", "plantas-mcp"]
+```
+
+Al arrancar, OpenCode inicia el servidor MCP por stdio y expone las herramientas directamente como `plantas_resolver_planta`, `plantas_ficha_planta`, `plantas_buscar_literatura`, `plantas_leer_fuente` y `plantas_toxicidad_mascotas` (`codemode: false`). El agente tiene denegados los permisos de edición y shell: no modifica archivos ni ejecuta comandos, solo consulta el MCP y las herramientas web integradas de OpenCode (`websearch`, `webfetch`).
+
+Puedes preguntar en lenguaje natural o usar los comandos slash:
+
+| Comando | Uso |
+| --- | --- |
+| `/diagnostico` | Diagnóstico diferencial y plan de recuperación (`/diagnostico monstera con hojas arrugadas tras podredumbre`) |
+| `/esqueje` | Plan de reproducción/esquejes adaptado a especie, cultivar y época |
+| `/ficha-planta` | Ficha botánica + guía de cuidados |
+| `/toxicidad` | Toxicidad para mascotas/personas y precauciones |
+| `/cuidados` | Guía práctica de riego, luz, sustrato y abono |
+
+Comprueba la conexión del MCP con:
+
+```bash
+opencode mcp list
+```
+
+Si OpenCode ya estaba abierto al crear la configuración, recarga la sesión (o reinícialo) para que cargue el agente y el MCP del proyecto.
+
+## Herramientas MCP (`plantas`)
+
+| Herramienta | Qué hace |
+| --- | --- |
+| `resolver_planta(nombre)` | Resuelve nombre común o científico → nombre aceptado, autoría, rango, familia, rango nativo, nombres comunes, enlaces (POWO/GBIF/iNaturalist), candidatos alternativos y avisos. Detecta cultivares/descriptores no resueltos (p. ej. `singonio confetti` → *Syngonium podophyllum* + aviso) y sinónimos (*Sansevieria trifasciata* → *Dracaena trifasciata*). |
+| `ficha_planta(nombre)` | Ficha botánica consolidada: taxonomía, sinónimos, rango nativo (WCVP/POWO vía Catalogue of Life + localidades GBIF), descripciones botánicas, resúmenes de Wikipedia (es/en), datos de iNaturalist y enlaces. |
+| `buscar_literatura(consulta, limite, desde, solo_acceso_abierto)` | Busca artículos en **OpenAlex** y **Europe PMC** (inglés recomendado + nombre científico), con autores, revista, año, DOI/URL, acceso abierto, citas y resumen. Deduplica y limita a 15 resultados. |
+| `leer_fuente(url, max_caracteres, inicio)` | Descarga y extrae texto limpio de HTML, PDF o texto (trafilatura/BeautifulSoup/pypdf), con paginación. Valida la URL contra SSRF (solo http/https, puertos 80/443, sin credenciales, solo IP públicas) y limita tamaño (8 MB). |
+| `toxicidad_mascotas(nombre, nombres_comunes)` | Resuelve la planta y consulta la ficha pública de **ASPCA Animal Poison Control** (probando slugs de nombres comunes, sinónimos y nombre científico, y validando el nombre científico de la ficha). Devuelve toxicidad por perros/gatos/caballos, principios tóxicos, signos clínicos, fuente y aviso de emergencia. Si no hay ficha, lo indica y advierte de que no debe asumirse que sea segura. |
+
+## Skills del agente
+
+Las skills se cargan bajo demanda con la herramienta `skill` de OpenCode y contienen protocolos, tablas de referencia y criterios de calidad:
+
+| Skill | Cuándo se usa |
+| --- | --- |
+| `identificacion-taxonomica` | Nombres comunes dudosos, sinónimos, cultivares, ambigüedad de género o especie. |
+| `diagnostico-problemas` | Síntomas (hojas arrugadas/amarillas, podredumbre, manchas, caída) y planes de recuperación. Incluye protocolo de podredumbre con y sin raíces. |
+| `plagas-enfermedades` | Manejo integrado de ácaros, trips, cochinilla algodonosa, cochinillas, pulgones, mosquita del sustrato, hongos y bacterias; seguridad de tratamientos. |
+| `reproduccion-esquejes` | Esquejes por grupo, división, acodos, semillas, mejor época según hemisferio/clima, agua vs sustrato mineral, casos frecuentes (Singonio 'Confetti', rescate de Monstera). |
+| `cuidados-culturales` | Luz, riego, sustrato, temperatura, humedad, fertilización, trasplante, calidad del agua, parámetros por grupo. |
+| `toxicidad-seguridad` | Toxicidad ASPCA, plantas de alto riesgo, urgencias, seguridad de fitosanitarios. |
+| `evidencia-cientifica` | Jerarquía de evidencia, búsqueda, lectura, evaluación y cita de fuentes; catálogo de fuentes oficiales. |
+
+## Fuentes de datos
+
+Se usan APIs y sitios públicos sin clave:
+
+- **GBIF** (`api.gbif.org`): Backbone Taxonomy, sinónimos, descripciones, distribución y nombres vernáculos.
+- **Catalogue of Life** (`api.checklistbank.org`, dataset WCVP `3LR`): taxonomía aceptada y distribución nativa, con enlace a POWO.
+- **iNaturalist** (`api.inaturalist.org`): nombres comunes en español/inglés y candidatos por observaciones.
+- **Wikipedia** (API REST): resúmenes en español e inglés (fuente terciaria, solo contexto).
+- **OpenAlex** y **Europe PMC**: literatura científica.
+- **ASPCA Animal Poison Control**: fichas de plantas tóxicas/no tóxicas.
+- **Páginas oficiales** vía `leer_fuente` / `websearch` / `webfetch`: extensión universitaria (NCSU, Clemson, Penn State, UF IFAS…), RHS, UC IPM, USDA, servicios de toxicología.
+
+Limitaciones conocidas: POWO y World Flora Online bloquean peticiones automatizadas (Cloudflare) y no se consultan en vivo (se enlazan a través de Catalogue of Life); la ficha de ASPCA se obtiene por scraping y puede cambiar su HTML; OpenAlex tiene límites de peticiones compartidos por IP; las pruebas específicas por cultivar son escasas y el agente debe marcar la incertidumbre.
+
+## Usar el servidor MCP en otros clientes
+
+El servidor habla MCP por **stdio**. Configuración para un cliente como Claude Desktop, Cursor u otro:
+
+```json
+{
+  "mcpServers": {
+    "plantas": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--project",
+        "/ruta/absoluta/a/agente-DPlantas/mcp-server",
+        "--frozen",
+        "plantas-mcp"
+      ]
+    }
+  }
+}
+```
+
+La variable `cwd` no es necesaria si se pasa la ruta absoluta con `--project`. El servidor escribe los logs solo por `stderr` y responde JSON-RPC por `stdout`.
+
+Para probarlo manualmente:
+
+```bash
+cd mcp-server
+uv run plantas-mcp
+```
+
+## Pruebas
+
+```bash
+cd mcp-server
+
+# Pruebas unitarias (rápidas, sin red)
+uv run pytest
+
+# Pruebas de integración (llaman a APIs reales y arrancan el servidor MCP por stdio)
+uv run pytest -m integration
+```
+
+## Aviso importante
+
+La información que genera el agente es orientativa y educativa; no sustituye la valoración de un veterinario, médico o profesional fitosanitario. Ante una sospecha de ingestión por una mascota o persona, contacta de inmediato con urgencias veterinarias/médicas o un servicio de toxicología (en España, personas: Instituto Nacional de Toxicología y Ciencias Forenses, 91 562 04 20, 24 h; en EE. UU., ASPCA Animal Poison Control: (888) 426-4435, puede aplicar tarifa). Respeta siempre la etiqueta y normativa local vigente de los productos fitosanitarios.

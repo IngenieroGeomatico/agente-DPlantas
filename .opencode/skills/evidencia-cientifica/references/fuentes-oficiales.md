@@ -1,0 +1,68 @@
+# Catálogo de fuentes de calidad
+
+> Úsalas para localizar y contrastar; verifica siempre la URL y el contenido real antes de citar. Las APIs se consultan a través de las herramientas MCP (`plantas_*`), pero puedes leer páginas concretas con `plantas_leer_fuente`.
+
+## Taxonomía y biodiversidad
+
+- **Catalogue of Life / WCVP (POWO)**: taxonomía aceptada y distribución nativa; el MCP enlaza POWO vía COL. https://www.catalogueoflife.org/ · https://powo.science.kew.org/
+- **GBIF Backbone Taxonomy**: nombres aceptados, sinónimos, descripciones, distribución y metadatos. https://www.gbif.org/
+- **iNaturalist**: nombres comunes en español/inglés, observaciones, fotos para desambiguar. https://www.inaturalist.org/ (base ciudadana; no sustituye a un taxónomo).
+- **World Flora Online**: https://www.worldfloraonline.org/
+- **IPNI (International Plant Names Index)**: autoría y publicación de nombres botánicos. https://www.ipni.org/
+- **Kew Science / Plants of the World Online**: monografías y floras.
+- **Wikipedia/Wikispecies/Wikimedia Commons**: contexto y galería; terciario, verificar datos en fuentes primarias.
+
+## Literatura científica
+
+- **OpenAlex**: https://openalex.org/ (metadatos, acceso abierto, citas; vía `plantas_buscar_literatura`).
+- **Europe PMC**: https://europepmc.org/ (literatura biomédica y ciencias de la vida, resúmenes y OA).
+- **PubMed**: https://pubmed.ncbi.nlm.nih.gov/
+- **Google Scholar / Semantic Scholar**: https://scholar.google.com/ · https://www.semanticscholar.org/ (localización; lee el original).
+- **DOAJ** (revistas de acceso abierto revisadas): https://doaj.org/
+- **SciELO** (Iberoamérica): https://www.scielo.org/
+- Revistas hortícolas/agronómicas de referencia: *HortScience*, *HortTechnology*, *Scientia Horticulturae*, *Journal of Horticultural Science and Biotechnology*, *Acta Horticulturae* (congresos ISHS), *Journal of Plant Nutrition*, *Plant Disease*, *Crop Protection*, *Biological Control*, *Pest Management Science*.
+
+## Toxicidad para mascotas y personas
+
+- **ASPCA Animal Poison Control – Toxic and Non-Toxic Plants**: https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants (fichas por nombre científico/common; citar URL concreta).
+- **ASPCA APCC**: (888) 426-4435 (EE. UU., 24 h, tarifa).
+- **Pet Poison Helpline**: https://www.petpoisonhelpline.com/ (855) 764-7661 (EE. UU., tarifa).
+- **Instituto Nacional de Toxicología y Ciencias Forenses (España)**: 91 562 04 20 (personas, 24 h).
+- **Servicios de toxicología veterinaria**: consultar el colegio veterinario/localidad; en Latinoamérica no hay línea regional única.
+- **Venomous/poisonous plants** (personas): servicios nacionales de toxicología y urgencias médicas.
+
+## Horticultura, extensión y fitosanidad
+
+- **NC State Extension – Plant Toolbox**: https://plants.ces.ncsu.edu/ (fichas de especies, cultivares, usos; excelente para plantas ornamentales).
+- **Clemson Home & Garden Information Center (HGIC)**: https://hgic.clemson.edu/
+- **Penn State Extension**: https://extension.psu.edu/
+- **University of Florida IFAS Extension (EDIS)**: https://edis.ifas.ufl.edu/
+- **Missouri Botanical Garden – Plant Finder**: https://www.missouribotanicalgarden.org/plantfinder/
+- **Royal Horticultural Society (RHS)**: https://www.rhs.org.uk/ (cuidados, plagas, poda; clima UK).
+- **UC IPM (University of California Statewide IPM Program)**: https://ipm.ucanr.edu/ (manejo integrado de plagas y enfermedades).
+- **USDA ARS / PLANTS Database / Cooperative Extension**: https://www.ars.usda.gov/ · https://plants.usda.gov/ · https://extension.org/
+- **NC State / eXtension / Garden Ecology Lab** para ciencias ciudadanas y sombra.
+- **American Horticultural Society / RHS / Garden Organic** para práctica hortícola.
+- **Ministerios/administraciones locales** para normativa fitosanitaria y productos autorizados (en España, MAPA y comunidades autónomas; en EE. UU., EPA y extensión estatal; en la UE, ECHA/EU Pesticides Database).
+
+## Botánica y fisiología
+
+- **Libros de referencia**: *Plant Physiology and Development* (Taiz et al.), *Botany: An Introduction to Plant Biology* (Mauseth), *Horticultural Science* (Janick), *The Vegetable Garden* / *Plant Propagation* (American Horticultural Society) para contexto; citar edición/página si se usa texto.
+- **TROPICOS / Flora Mesoamericana / Flora of North America / Anthos (España)**: floras regionales.
+- **Botanical Society of America** recursos docentes: https://botany.org/
+
+## Cómo evaluar una fuente
+
+1. Autoría institucional reconocida (universidad, jardín botánico, sociedad científica, agencia).
+2. Fecha de publicación/actualización reciente o edición revisada.
+3. Método y referencias citadas; si es artículo, revisión por pares e idioma.
+4. Especificidad: ¿habla de la misma especie/cultivar y condiciones comparables (invernadero vs interior, clima)?
+5. Independencia comercial: desconfía de fichas de viveros/productos sin respaldo.
+6. Coherencia con otras fuentes; si hay discrepancia, repórtala en lugar de elegir al azar.
+
+## Señales de alerta (no citar sin mucha cautela)
+
+- Revistas sin revisión por pares real o con tasas abusivas (lista Beall/DOAJ ausente), artículos generados por IA sin verificación.
+- Titulares de prensa que exageran resultados in vitro en extractos.
+- Blogs comerciales que venden el producto recomendado sin citar fuentes.
+- Foros/redes como única base de una afirmación de toxicidad, dosis o patología.
