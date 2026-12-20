@@ -49,11 +49,19 @@
 - **Biológico**: *Bacillus thuringiensis israelensis* (Bti, formulaciones tipo «mosquito dunks/bits» o líquido) en drenches según etiqueta; nematodos entomopatógenos (*Steinernema feltiae*) y ácaros depredadores (*Stratiolaelaps scimitus*) en sustrato húmedo.
 - **Otras**: peróxido de hidrógeno 3 % diluido (p. ej. 1 parte en 3–4 de agua) en riego: práctica extendida con evidencia limitada y riesgo de fitotoxicidad en raíces jóvenes; no usar como único método. No sirve regar con insecticida de forma indiscriminada.
 
-### Otras plagas de interior
+### Orugas (larvas de Lepidoptera: polillas y mariposas)
+- **Identificación**: orugas de color verde/marrón/negro (a veces con rayas o pelos) que comen follaje; daño típico en bordes o agujeros irregulares/circulares que empiezan por el envés o centro de la hoja; excrementos oscuros (frass) en hojas, tallos o sustrato; actividad frecuente al atardecer/noche. En interior pueden aparecer si entró una polilla, si la planta estuvo en exterior o si llegó con huevos.
+- **Ciclo**: huevo (a menudo en envés) → larva (fase que daña; varias mudas) → pupa (en hoja plegada, sustrato o grietas) → adulto (polilla/mariposa). El control debe interrumpir nuevas eclosiones, no solo matar la oruga visible.
+- **Monitoreo**: inspeccionar envés y brotes cada 2–3 días; revisar con linterna al anochecer; seguir el rastro de frass hacia arriba; sacudir suavemente la planta sobre papel blanco.
+- **Cultural/físico**: retiro manual (guantes), eliminar hojas muy afectadas y pupas, lavar follaje con chorro suave si la planta lo tolera, aislar macetas afectadas. En exterior/balcón/huerto usar malla antiinsectos o tul para evitar puestas; recoger restos vegetales y revisar maleza cercana.
+- **Biológico**: conservar enemigos naturales en exterior (aves insectívoras, avispas parasitoides, crisopas). *Bacillus thuringiensis* subsp. *kurstaki* (Btk) es específico para orugas: debe ingerirse con el follaje, actúa mejor en larvas jóvenes, deja de alimentarse en horas–1 día y muere en pocos días; repetir según etiqueta (p. ej. 7–10 días) y tras lluvia/sol intenso por degradación UV. No confundir con Bti (mosquitos/mosquita del sustrato).
+- **Químico/biorracional**: spinosad solo si está registrado para ornamental/comestible según el caso y respetando etiqueta; evitar aplicación en floración y exposición a abejas/polinizadores (aplicar al atardecer). Jabón/aceite solo por contacto directo sobre orugas pequeñas y con precaución por fitotoxicidad; menos fiable que Btk.
+- **Seguridad**: no usar insecticidas de amplio espectro de forma preventiva; mantener niños/mascotas fuera hasta secar; en plantas comestibles respetar plazo de seguridad de etiqueta.
+
+### Otras plagas de interior/exterior
 - **Mosca blanca**: mosquitas blancas al agitar la planta, huevos y ninfas en envés; trampas amarillas, jabón/aceite, *Encarsia formosa* en invernadero; aislar.
 - **Minadores de hoja**: galerías serpenteantes; retirar hojas afectadas; en casa rara vez va más allá.
 - **Caracoles/babosas** (exterior, macetas): cebos con fosfato férrico (más seguro para mascotas/fauna que metaldehído; seguir etiqueta), recogida manual, arena/cascarilla alrededor.
-- **Orugas**: retirar manualmente; *Bacillus thuringiensis kurstaki* en hortalizas/ornamentales exterior.
 - **Cochinilla radical**: retirar sustrato, lavar raíces, eliminar raíces muy afectadas, desinfectar maceta, sustrato nuevo, reducir riego; revisar a los 15 días.
 
 ## Enfermedades
@@ -80,7 +88,8 @@
 | Jabón potásico | Insectos/ácaros de cuerpo blando por contacto | Probar en hoja; no aplicar a pleno sol/calor; puede quemar hojas sensibles; repetir |
 | Aceite hortícola / neem | Contacto y asfixia de insectos/ácaros/huevos | No mezclar con azufre; no aplicar en calor >30 °C ni a plantas sedientas; fitotoxicidad variable |
 | Tierra de diatomeas | Insecticida mecánico de contacto | Solo seca; usar mascarilla; poco eficaz en interior húmedo |
-| Bti | Larvas de sciaridae (mosquita del sustrato) | Específico; mantener humedad para que las larvas lo ingieran; repetir según eclosión |
+| Bti (*B. thuringiensis israelensis*) | Larvas de sciaridae (mosquita del sustrato) y dípteros | Específico; mantener humedad para que las larvas lo ingieran; repetir según eclosión |
+| Btk (*B. thuringiensis kurstaki*) | Orugas de lepidópteros | Ingestión (no contacto); aplicar sobre follaje (haz/envés), mejor en larvas jóvenes; sensible a UV/lluvia; repetir 7–10 días según etiqueta/eclosión; no confundir con Bti |
 | Nematodos entomopatógenos | Larvas de sciaridae en sustrato | Aplicar en sustrato húmedo, no con luz UV directa; verificar viabilidad |
 | Alcohol isopropílico 70 % | Cochinilla algodonosa/cochinillas localizadas | Prueba en hoja; inflamable; no aplicar con luz directa intensa; no en plantas sensibles |
 | Azufre | Oídio, algunos ácaros | No mezclar con aceites; fitotóxico en varias especies; respetar temperatura |
