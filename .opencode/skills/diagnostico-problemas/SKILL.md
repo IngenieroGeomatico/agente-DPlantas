@@ -23,7 +23,7 @@ Objetivo: llegar al **diagnóstico más probable con su razonamiento**, descarta
    - Plagas visibles, telarañas, algodoncillo, mosquitas, olor, presencia de mascotas.
 5. **Buscar evidencia** con `plantas_buscar_literatura` (inglés + nombre científico + término técnico: *root rot recovery*, *leaf curl water stress*, *overwatering*, *substrate aeration*) y lee 1–2 fuentes oficiales de extensión/RHS/UC IPM con `plantas_leer_fuente`.
 6. **Emitir diagnóstico diferencial** (2–3 hipótesis ordenadas por probabilidad) con los signos que apoyan/descartan cada una y qué comprobar en casa para confirmar. Cuando la confirmación exige mirar raíces o sustrato, dilo.
-7. **Plan de recuperación por fases con tiempos** (días/semanas), qué evitar, cómo medir progreso y señales de alarma/consulta veterinaria o profesional.
+7. **Plan de recuperación por fases con tiempos** (días/semanas), qué evitar, cómo medir progreso y señales de alarma/consulta veterinaria o profesional. Incluye el bloque visual de la skill `salida-visual`: semáforo de urgencia, esquema orientativo de la planta, tabla de diagnóstico diferencial y línea de tiempo. Añade 2–4 enlaces gráficos verificados (fotos de la especie, mapa o guía oficial con fotos/diagramas) con el formato de `salida-visual`.
 
 ## Marco de causas (usa las referencias)
 
@@ -45,8 +45,11 @@ Objetivo: llegar al **diagnóstico más probable con su razonamiento**, descarta
 - Al dar plazos, usa rangos realistas y señala que dependen de temperatura, luz y salud previa. Ejemplos: recuperación de raíces 2–6 semanas; nueva hoja 4–8 semanas; estabilización tras trasplante 1–3 semanas.
 - Si no hay información suficiente para distinguir dos causas, di qué observación o prueba casera las separa (peso de la maceta, palillo de madera, oler la base, revisar raíces).
 - **Nunca** recomiendes productos no autorizados para uso doméstico ni dosis improvisadas de pesticidas; remite a la etiqueta y normativa local. El oxicloruro de cobre no es un tratamiento adecuado para la podredumbre radical en maceta.
+- El bloque visual no es decorativo: debe reflejar el diagnóstico diferencial y la incertidumbre (`?` / «sin dato»); nunca presentes como confirmado lo que es hipótesis ni dibujes síntomas no descritos. Sigue las plantillas de `salida-visual`.
+- Una foto de iNaturalist/Wikipedia sirve para comparar rasgos, no para confirmar el diagnóstico de esta planta; no presentes una imagen de referencia como prueba.
 
 ## Consulta
 
 - `references/diagnostico-diferencial.md`: tabla síntoma → causas probables → cómo confirmar → acción inicial.
 - `references/recuperacion-podredumbre.md`: protocolo detallado de podredumbre de raíces/base, con y sin raíces, incluyendo hojas arrugadas y esqueje de rescate (caso *Monstera*).
+- Skill `salida-visual`: plantillas de semáforos, esquemas, tablas diferenciales, líneas de tiempo y paneles de signos.

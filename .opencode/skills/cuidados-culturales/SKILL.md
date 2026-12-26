@@ -16,7 +16,16 @@ Objetivo: traducir la ecología de la planta y la evidencia disponible en **paut
    - `references/riego-fertilizacion.md`: cómo decidir cuándo regar, calidad del agua, abono y lavado de sales.
 3. **Buscar evidencia** con `plantas_buscar_literatura` (p. ej. *indoor foliage light intensity photosynthesis*, *aroid substrate aeration*, *fertilizer rate container ornamental*, *fluoride Dracaena leaf tip*) y lee fuentes oficiales de extensión universitaria/RHS/UC IPM con `plantas_leer_fuente`.
 4. **Contextualizar**: pregunta o explicita hemisferio/clima, interior/exterior, orientación de ventana, luz artificial, calefacción/aire acondicionado, tipo de maceta/sustrato, agua disponible, mascotas/niños, nivel de experiencia.
-5. **Responder con**: resumen de condiciones ideales; riego (cómo saber cuándo y cómo, no solo «cada X días»); luz práctica; sustrato y maceta; temperatura/humedad; fertilización; trasplante; poda/soporte; ajustes estacionales (verano/invierno, hemisferios); errores frecuentes; fuentes.
+5. **Responder con**: resumen de condiciones ideales; riego (cómo saber cuándo y cómo, no solo «cada X días»); luz práctica; sustrato y maceta; temperatura/humedad; fertilización; trasplante; poda/soporte; ajustes estacionales (verano/invierno, hemisferios); errores frecuentes; fuentes. Incluye el bloque visual de `salida-visual`: panel de condiciones (luz, riego, sustrato, temperatura, humedad) y calendario estacional cuando aplique.
+
+## Formato de respuesta esperado
+
+- **Respuesta directa** y resumen de condiciones ideales.
+- **Panel visual de condiciones** (`salida-visual`): luz, riego, sustrato, temperatura y humedad con texto además de iconos; marca `?` si falta un dato.
+- **Enlaces gráficos verificados**: fotos de la especie (iNaturalist/Wikipedia) y guía oficial de extensión/RHS con fotos o diagramas si existe; indica que las fotos son de la especie y pueden no coincidir con el cultivar.
+- **Calendario estacional** con hemisferio, clima e interior/exterior explícitos, usando barras/leyenda; si no hay datos suficientes, indícalo.
+- **Riego, sustrato, luz, temperatura/humedad, fertilización, trasplante, poda/soporte** con pasos y criterios prácticos.
+- **Errores frecuentes** y **fuentes**.
 
 ## Principios clave (con matices)
 

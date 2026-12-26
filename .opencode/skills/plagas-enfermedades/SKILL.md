@@ -19,7 +19,8 @@ Objetivo: confirmar el agente causante, aplicar **manejo integrado de plagas (IP
    - **Biológico**: trampas cromáticas, nematodos entomopatógenos, ácaros depredadores, *Bacillus thuringiensis israelensis* (Bti) para larvas de sciaridae, *Bacillus thuringiensis kurstaki* (Btk) para orugas de lepidópteros, insectos beneficiosos en exterior/jardín.
    - **Químico/biorracional**: jabón potásico, aceite hortícola/neem, azufre, cobre (solo usos autorizados), etc., con etiqueta, dosis, cobertura del envés, intervalos y rotación de modos de acción. Preferir productos registrados para uso doméstico/ornamental en el país de la persona.
    - **Seguimiento**: repetir según ciclo de vida (p. ej. cada 5–7 días durante 3–4 aplicaciones para interrumpir generaciones), revisar nuevas hojas, no declarar victoria con una sola aplicación.
-6. **Seguridad**: guantes, mascarilla si hay nebulización, ventilar, no aplicar en floración/abejas en exterior, mantener mascotas y niños fuera hasta secar, no mezclar productos (puede haber incompatibilidades), no aplicar aceite/jabón a pleno sol o plantas sedientas. No reutilizar envases de uso agrícola profesional. Respetar plazo de reentrada y normativa local.
+6. **Salida visual**: usa `salida-visual` para incluir un mapa de inspección (haz/envés/tallo/sustrato), el semáforo de urgencia y una tabla del plan IPM por niveles (cultural → biológico → químico autorizado) con repeticiones/intervalos.
+7. **Seguridad**: guantes, mascarilla si hay nebulización, ventilar, no aplicar en floración/abejas en exterior, mantener mascotas y niños fuera hasta secar, no mezclar productos (puede haber incompatibilidades), no aplicar aceite/jabón a pleno sol o plantas sedientas. No reutilizar envases de uso agrícola profesional. Respetar plazo de reentrada y normativa local.
 
 ## Diagnóstico rápido de agentes frecuentes
 
@@ -58,3 +59,11 @@ Objetivo: confirmar el agente causante, aplicar **manejo integrado de plagas (IP
 - Tratar podredumbre avanzada con pulverizaciones foliares.
 - Usar insecticida de uso agrícola profesional en casa, o productos no autorizados en el país.
 - Olvidar aislar la planta y propagar la plaga a la colección.
+
+## Salida visual esperada
+
+- **Mapa de inspección** ASCII/Unicode indicando dónde mirar (haz, envés, brotes nuevos, tallo, sustrato) y con `?` lo que no se ha podido comprobar.
+- **Tabla de agente probable → signos clave → tratamiento escalonado** (cultural, biológico, químico solo si está autorizado) con intervalos de repetición.
+- **Semáforo de urgencia** con palabras y plazo, y **panel de mejora/alarma** con cuándo reevaluar.
+- **Enlaces gráficos**: 2–4 enlaces verificados (fotos de la especie/plaga en iNaturalist, ficha UC IPM o guía de extensión con fotos) usando las URLs devueltas o comprobadas; no inventes enlaces ni uses imágenes sueltas sin origen.
+- Sigue las plantillas de `salida-visual`; no uses solo color/emoji y no inventes dosis, productos ni plazos sin fuente.

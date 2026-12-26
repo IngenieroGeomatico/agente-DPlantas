@@ -17,14 +17,15 @@ Ejemplos de preguntas que resuelve:
 ├── .opencode/
 │   ├── agents/botanica.md          # Agente primario (sin permisos de edición/shell)
 │   ├── commands/                   # Comandos slash: /diagnostico, /esqueje, /ficha-planta, /toxicidad, /cuidados
-│   └── skills/                     # 7 skills con protocolos y referencias (Markdown)
+│   └── skills/                     # 8 skills con protocolos y referencias (Markdown)
 │       ├── identificacion-taxonomica/
 │       ├── diagnostico-problemas/
 │       ├── plagas-enfermedades/
 │       ├── reproduccion-esquejes/
 │       ├── cuidados-culturales/
 │       ├── toxicidad-seguridad/
-│       └── evidencia-cientifica/
+│       ├── evidencia-cientifica/
+│       └── salida-visual/
 └── mcp-server/                     # Servidor MCP local (FastMCP/MCPServer, Python 3.11+)
     ├── pyproject.toml
     ├── uv.lock
@@ -106,6 +107,26 @@ Las skills se cargan bajo demanda con la herramienta `skill` de OpenCode y conti
 | `cuidados-culturales` | Luz, riego, sustrato, temperatura, humedad, fertilización, trasplante, calidad del agua, parámetros por grupo. |
 | `toxicidad-seguridad` | Toxicidad ASPCA, plantas de alto riesgo, urgencias, seguridad de fitosanitarios. |
 | `evidencia-cientifica` | Jerarquía de evidencia, búsqueda, lectura, evaluación y cita de fuentes; catálogo de fuentes oficiales. |
+| `salida-visual` | Añadir información gráfica terminal-safe a las respuestas: semáforos, esquemas ASCII/Unicode de la planta, tablas diferenciales, líneas de tiempo, árboles de decisión, paneles de signos y enlaces verificados a fuentes gráficas (fotos, mapas, guías visuales). |
+
+## Salida visual
+
+Las respuestas de diagnóstico, plagas, esquejes, cuidados, fichas y toxicidad incluyen un bloque visual breve y terminal-safe (Markdown/ASCII-Unicode, sin imágenes externas) **complementado con enlaces a fuentes gráficas verificadas** para entender el problema de un vistazo:
+
+- **Semáforo de urgencia** con palabras además del emoji (🔴 Urgente / 🟠 Atención / 🟢 Rutinario) y plazo.
+- **Esquema de la planta** con leyenda de partes afectadas y signos a revisar (`?` si falta información).
+- **Tabla de diagnóstico diferencial** (hipótesis, probabilidad cualitativa, signos a favor/en contra, cómo confirmar).
+- **Línea de tiempo** del plan y **árbol de decisión** cuando ayuda a elegir.
+- En cuidados y fichas: **panel de condiciones** (luz, riego, sustrato, temperatura, humedad) y calendario estacional.
+- En toxicidad: **tabla por especie** con «sin dato» explícito y signos a vigilar.
+- **Enlaces a fuentes gráficas** verificadas: 2–4 enlaces clicables a fotos (iNaturalist, Wikipedia), mapas (GBIF, POWO), ficha ASPCA o guías oficiales con fotos/diagramas; nunca URLs inventadas, sin incrustar imágenes remotas y avisando de que las fotos de la especie pueden no coincidir con el cultivar.
+
+**Ejemplo:**
+- [Fotos de Monstera deliciosa en iNaturalist](https://www.inaturalist.org/taxa/122521) — fotos de la especie.
+- [Mapa de observaciones en GBIF](https://www.gbif.org/species/2868241) — registros de distribución.
+- [Rango nativo en POWO](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:87478-1) — distribución nativa.
+
+Criterios: ancho ≤ 72 caracteres, texto además de color/emoji, sin Mermaid/HTML/imágenes embebidas salvo petición, enlaces solo desde herramientas o fuentes comprobadas, con texto descriptivo, y nunca sustituir el plan, los tiempos o las fuentes. La skill `salida-visual` contiene las plantillas y el checklist de calidad.
 
 ## Fuentes de datos
 

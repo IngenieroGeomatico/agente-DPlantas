@@ -45,6 +45,8 @@ No descartes automáticamente un estudio por revista/país, pero evalúa: revisi
 - No inventes autores, años, títulos, DOIs, números de páginas, citas textuales ni resultados. Si una búsqueda no devuelve nada o falla, dilo («la búsqueda no devolvió resultados específicos») y responde con fuentes generales/consenso.
 - Diferencia claramente: **qué sabemos** / **qué es probable pero incierto** / **qué falta por confirmar**.
 - Fecha la consulta si la info puede cambiar (fitosanitarios, normativa, disponibilidad de productos).
+- Las tablas, diagramas y líneas de tiempo deben ser coherentes con las fuentes y no inventar cifras; si un dato es orientativo, márcalo en la propia tabla o leyenda.
+- **Fuentes gráficas**: fotos y mapas de iNaturalist/GBIF/POWO/Wikipedia son contexto visual y verificación de identificación/distribución, no autoridad para cuidados. Para diagnóstico o manejo, prioriza figuras de artículos revisados por pares y guías oficiales de extensión/RHS/UC IPM comprobadas. Cita la URL con fecha de consulta, no incrustes imágenes remotas y evita Pinterest, blogs o imágenes sueltas sin origen como evidencia.
 
 ## Limitaciones frecuentes en plantas de interior
 

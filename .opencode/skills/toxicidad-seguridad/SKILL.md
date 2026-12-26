@@ -31,6 +31,8 @@ Objetivo: dar información **clara, basada en fuentes oficiales y con derivació
 - Separa por especie: perros, gatos, caballos; indica toxicidad y grado/signos. No digas «no tóxica para todas las mascotas» si ASPCA solo cubre algunas especies o si falta dato (`null` = sin dato, no = seguro).
 - Explica el **principio tóxico** y el **mecanismo** en lenguaje sencillo (p. ej. oxalatos de calcio insolubles en aráceas: irritan la boca por contacto; no es lo mismo que oxalatos solubles de *Oxalis*/*Rheum* que causan fallo renal).
 - Incluye **signos clínicos** a vigilar y **qué hacer / qué NO hacer**.
+- Incluye una **tabla/semáforo por especie** (perro/gato/caballo: tóxico/no tóxico/sin dato + signos a vigilar) y un **panel «qué hacer / qué NO hacer»**, usando las plantillas de `salida-visual`. «Sin dato» nunca equivale a seguro y no uses solo color/emoji.
+- Añade el enlace a la ficha ASPCA (`fuente.url`) y, si existe, una guía visual oficial; describe en una línea qué muestra cada enlace. Si no hay ficha o enlace fiable, dilo; no inventes.
 - Cita fuente y fecha si procede; aclara que es orientativo y no sustituye al veterinario.
 - En caso de duda razonable de exposición, prioriza la derivación urgente por encima de listas extensas.
 

@@ -31,6 +31,8 @@ Objetivo: partir de una identificación **fiable y trazable** antes de dar cuida
 - **Resolución a nivel de género**: no elijas una especie al azar. Presenta 2–4 especies frecuentes del género (con su nombre común si lo tienes) y pide una foto o datos clave (forma/tamaño de hoja, tallo, porte, manchas, peciolo, fenestraciones).
 - **Ambigüedad por nombre común**: los nombres comunes varían por país y región. Si hay varios candidatos de familias distintas, explica la confusión (p. ej. «lengua de suegra» = *Dracaena trifasciata*; «lengua de vaca» puede ser *Gasteria* o *Sansevieria* según región).
 - **Siempre en español** y con el nombre científico en cursiva. Incluye familia y, si es útil, si es especie, género, variedad o cultivar.
+- Si la identificación es ambigua o a nivel de género, presenta una **tabla de candidatos** (nombre científico, nombre común, rasgo distintivo, confianza) con `salida-visual`; pide foto/descripción si no hay resolución suficiente.
+- Incluye los **enlaces de verificación y comparación visual** devueltos por `plantas_resolver_planta`/`plantas_ficha_planta` (iNaturalist, GBIF, POWO, Wikipedia) en formato Markdown; si hay candidatos, enlaza sus URLs de iNaturalist para que la persona compare fotos. No inventes enlaces.
 
 ## Qué preguntar cuando falta información
 

@@ -35,6 +35,8 @@ Objetivo: dar un **plan de propagación adaptado a la especie, el cultivar, el c
 ## Formato de respuesta esperado
 
 - **Recomendación directa** (mejor método y mejor época para su caso).
+- **Bloque visual** (`salida-visual`): línea de tiempo del esqueje (día 0 → semanas) y tabla comparativa agua vs sustrato mineral (velocidad, riesgo de podredumbre, facilidad de trasplante, cuándo elegir cada método).
+- **Enlaces gráficos verificados**: fotos de la especie/esqueje (iNaturalist) y guía oficial de propagación con imágenes o diagramas si existe; 2–4 enlaces con texto descriptivo.
 - **Comparativa** agua vs sustrato mineral cuando aplique (ventajas, inconvenientes, velocidad relativa, riesgo de podredumbre, facilidad de trasplante).
 - **Materiales** y **pasos numerados** (día 0, semana 1–2, etc.).
 - **Condiciones ambientales** (luz, temperatura, HR, cambios de agua/ventilación).
