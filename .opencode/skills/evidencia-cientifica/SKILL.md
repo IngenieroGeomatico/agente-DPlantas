@@ -56,3 +56,4 @@ No descartes automáticamente un estudio por revista/país, pero evalúa: revisi
 - Las listas de toxicidad ASPCA se actualizan; cita la ficha y la fecha.
 
 Consulta `references/fuentes-oficiales.md` para el catálogo de fuentes y sus URLs.
+Para fotos, mapas, ilustraciones y guías visuales oficiales, consulta `references/fuentes-graficas.md` (enlazado también desde `salida-visual`).

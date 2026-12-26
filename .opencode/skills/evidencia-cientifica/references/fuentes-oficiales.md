@@ -1,6 +1,8 @@
 # Catálogo de fuentes de calidad
 
 > Úsalas para localizar y contrastar; verifica siempre la URL y el contenido real antes de citar. Las APIs se consultan a través de las herramientas MCP (`plantas_*`), pero puedes leer páginas concretas con `plantas_leer_fuente`.
+>
+> Para el catálogo de fuentes gráficas oficiales (fotos, mapas, ilustraciones y guías visuales), consulta [fuentes-graficas.md](fuentes-graficas.md).
 
 ## Taxonomía y biodiversidad
 

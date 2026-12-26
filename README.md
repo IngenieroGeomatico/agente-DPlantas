@@ -126,6 +126,8 @@ Las respuestas de diagnóstico, plagas, esquejes, cuidados, fichas y toxicidad i
 - [Mapa de observaciones en GBIF](https://www.gbif.org/species/2868241) — registros de distribución.
 - [Rango nativo en POWO](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:87478-1) — distribución nativa.
 
+Catálogo de fuentes gráficas oficiales (fotos, mapas, ilustraciones y guías visuales): `.opencode/skills/evidencia-cientifica/references/fuentes-graficas.md` (enlazado desde `salida-visual` y `evidencia-cientifica`).
+
 Criterios: ancho ≤ 72 caracteres, texto además de color/emoji, sin Mermaid/HTML/imágenes embebidas salvo petición, enlaces solo desde herramientas o fuentes comprobadas, con texto descriptivo, y nunca sustituir el plan, los tiempos o las fuentes. La skill `salida-visual` contiene las plantillas y el checklist de calidad.
 
 ## Fuentes de datos
@@ -139,6 +141,7 @@ Se usan APIs y sitios públicos sin clave:
 - **OpenAlex** y **Europe PMC**: literatura científica.
 - **ASPCA Animal Poison Control**: fichas de plantas tóxicas/no tóxicas.
 - **Páginas oficiales** vía `leer_fuente` / `websearch` / `webfetch`: extensión universitaria (NCSU, Clemson, Penn State, UF IFAS…), RHS, UC IPM, USDA, servicios de toxicología.
+- **Fuentes gráficas oficiales**: POWO, GBIF, iNaturalist, floras regionales, jardines botánicos, extensión universitaria, RHS, UC IPM, EPPO, Bugwood, APS, ASPCA, HTA, etc.; catálogo completo en `.opencode/skills/evidencia-cientifica/references/fuentes-graficas.md`.
 
 Limitaciones conocidas: POWO y World Flora Online bloquean peticiones automatizadas (Cloudflare) y no se consultan en vivo (se enlazan a través de Catalogue of Life); la ficha de ASPCA se obtiene por scraping y puede cambiar su HTML; OpenAlex tiene límites de peticiones compartidos por IP; las pruebas específicas por cultivar son escasas y el agente debe marcar la incertidumbre.
 

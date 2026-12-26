@@ -36,6 +36,7 @@ El bloque visual de texto se complementa con **2–4 enlaces clicables a fuentes
   - `plantas_toxicidad_mascotas` → `fuente.url` (ficha ASPCA, con foto y signos).
   - Literatura de acceso abierto → URL/DOI o PMC del artículo (figuras y tablas; indica que son figuras del estudio).
   - Guías oficiales de extensión universitaria, RHS, UC IPM, USDA/ASPCA → la página comprobada con `websearch`, `webfetch` o `plantas_leer_fuente` que tenga fotos, diagramas o tablas de diagnóstico.
+- **Catálogo de fuentes**: consulta `../evidencia-cientifica/references/fuentes-graficas.md` para elegir fuentes oficiales con fotos, mapas o ilustraciones (POWO, GBIF, floras regionales, jardines botánicos, extensión, RHS, UC IPM, EPPO, Bugwood, APS, ASPCA, HTA…) y sus límites.
 - **Nunca inventes URLs ni las construyas a mano**: usa solo URLs devueltas por las herramientas o abiertas y comprobadas. Si no hay enlace fiable, escribe «sin enlace gráfico verificado» o prescinde.
 - **Formato**: `[texto descriptivo](URL)` con una línea que explique qué se ve; evita la URL pelada como único texto, «haz clic aquí» o solo iconos. No incrustes imágenes remotas ni HTML `<img>`, salvo petición expresa y cliente compatible.
 - **Contexto**: las fotos de iNaturalist/GBIF/Wikipedia son de la especie en general, no necesariamente del cultivar (`'Confetti'`, `'Thai Constellation'`); los mapas muestran observaciones o rango nativo, no cuidados. Dilo en una línea.
