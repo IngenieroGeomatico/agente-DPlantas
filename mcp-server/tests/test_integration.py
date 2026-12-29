@@ -91,7 +91,7 @@ async def test_mcp_stdio_lista_herramientas_y_resuelve_planta():
     by_id = {r.get("id"): r for r in responses}
     assert 1 in by_id and "result" in by_id[1]
     tool_names = {t["name"] for t in by_id[2]["result"]["tools"]}
-    assert "resolver_planta" in tool_names and "toxicidad_mascotas" in tool_names
+    assert {"resolver_planta", "plantnet_geo", "toxicidad_mascotas"} <= tool_names
     content = by_id[3]["result"]["content"][0]["text"]
     payload = json.loads(content)
     assert payload["resuelto"] is True
@@ -128,3 +128,29 @@ async def test_literatura_y_leer_fuente_en_vivo():
         await server.leer_fuente("https://plants.ces.ncsu.edu/plants/monstera-deliciosa/", max_caracteres=800)
     )
     assert "texto" in w and len(w["texto"]) > 100
+
+
+@pytest.mark.asyncio
+async def test_plantnet_ficha_y_geo_en_vivo():
+    from plantas_mcp import server, taxonomy
+
+    ficha = await taxonomy.ficha_planta("× Amarcrinum memoria-corsii (Ragion.) H.E.Moore")
+    assert ficha["taxonomia"]["rango"] == "especie"
+    assert ficha["taxonomia"]["nombre_aceptado"].startswith("× Amarcrinum")
+    pn = ficha.get("plantnet")
+    assert pn and pn.get("encontrado") is True, ficha.get("avisos")
+    assert pn["nombre_cientifico"] == "× Amarcrinum memoria-corsii"
+    assert "identify.plantnet.org" in ficha["enlaces"]["plantnet_identify"]
+    assert "geo.plantnet.org" in ficha["enlaces"]["plantnet_geo"]
+
+    monstera = await taxonomy.ficha_planta("Monstera deliciosa")
+    assert monstera["plantnet"]["observaciones"] > 0
+    assert len(monstera["plantnet"]["nombres_comunes"]) > 5
+
+    geo = await server.plantnet_geo_impl(
+        "Urtica dioica", area="france", latitud=48.8566, longitud=2.3522, limite=2
+    )
+    assert geo["plantnet"]["nombre_cientifico"] == "Urtica dioica"
+    assert geo["geoplantnet"]["modelos_disponibles"]
+    assert geo["geoplantnet"]["modelo_por_defecto"]["model_code"] in {"cubes-eu-1", "sat-eu-1"}
+    assert geo["geoplantnet"]["ocurrencias_cercanas"]["resultados"]

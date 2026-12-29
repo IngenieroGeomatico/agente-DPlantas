@@ -50,7 +50,12 @@ class Http:
             self._client = None
 
     @staticmethod
-    def _cache_key(url: str, params: dict[str, Any] | None, headers: dict[str, str] | None) -> str:
+    def _cache_key(
+        url: str,
+        params: dict[str, Any] | None,
+        headers: dict[str, str] | None,
+        body: Any = None,
+    ) -> str:
         parts = [url]
         if params:
             parts.append(urlencode(sorted((str(k), str(v)) for k, v in params.items())))
@@ -58,6 +63,8 @@ class Http:
             # Solo distinguimos por cabeceras relevantes para no cachear de más.
             relevant = tuple(sorted((k.lower(), v) for k, v in headers.items()))
             parts.append(repr(relevant))
+        if body is not None:
+            parts.append(repr(body))
         return "|".join(parts)
 
     async def _cache_get(self, key: str) -> Any | None:
@@ -89,6 +96,7 @@ class Http:
         *,
         params: dict[str, Any] | None = None,
         headers: dict[str, str] | None = None,
+        json_body: Any = None,
         retries: int = 2,
         timeout: float | None = None,
     ) -> httpx.Response:
@@ -101,6 +109,7 @@ class Http:
                     url,
                     params=params,
                     headers=headers,
+                    json=json_body,
                     timeout=timeout if timeout is not None else 25.0,
                 )
             except httpx.TimeoutException as exc:
@@ -155,6 +164,40 @@ class Http:
         except ValueError as exc:
             raise SourceError(f"La fuente {url} no devolvió JSON válido") from exc
         await self._cache_set(key, data, ttl)
+        return data
+
+    async def post_json(
+        self,
+        url: str,
+        *,
+        body: Any = None,
+        params: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
+        ttl: float = 0.0,
+        retries: int = 2,
+        timeout: float | None = None,
+    ) -> Any:
+        """Envía un POST JSON y devuelve la respuesta JSON (sin caché por defecto)."""
+        key = self._cache_key(url, params, headers, body)
+        if ttl > 0:
+            cached = await self._cache_get(key)
+            if cached is not None:
+                return cached
+        resp = await self._request(
+            "POST",
+            url,
+            params=params,
+            headers=headers,
+            json_body=body,
+            retries=retries,
+            timeout=timeout,
+        )
+        try:
+            data = resp.json()
+        except ValueError as exc:
+            raise SourceError(f"La fuente {url} no devolvió JSON válido") from exc
+        if ttl > 0:
+            await self._cache_set(key, data, ttl)
         return data
 
     async def get_bytes(

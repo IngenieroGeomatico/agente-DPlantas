@@ -17,6 +17,8 @@
 - **Plants of the World Online (POWO, Kew)** — https://powo.science.kew.org/ · Descripciones, ilustraciones y mapa de distribución nativa; autoridad taxonómica. ⚠️ Puede bloquear peticiones automatizadas.
 - **GBIF** — https://www.gbif.org/ · Mapa de observaciones y especímenes, imágenes asociadas y datos de distribución. No confundir observaciones con rango nativo.
 - **iNaturalist** — https://www.inaturalist.org/ · Fotos de la especie aportadas por la comunidad; útil para comparar porte, hojas, flores y hábitat. Base ciudadana, no autoridad taxonómica.
+- **Pl@ntNet Identify** — https://identify.plantnet.org/ · Fichas con galería de fotos por órgano (porte, flor, hoja, fruto, corteza), autor, licencia, nombres comunes y sinónimos. Requiere nombre con autoría y la web puede bloquear acceso automatizado; el MCP usa la ficha del BFF de GeoPl@ntNet y devuelve el enlace a Identify. Base ciudadana/colaborativa: contrasta nombres con POWO/GBIF.
+- **GeoPl@ntNet** — https://geo.plantnet.org/ · Visor con modelos de distribución por área/especie y ocurrencias cercanas (flora sobre todo europea); útil para contextualizar presencia regional, no para decidir cuidados ni como rango nativo.
 - **Wikimedia Commons / Wikipedia** — https://commons.wikimedia.org/ · https://es.wikipedia.org/ · Imágenes libres y resúmenes; contenido terciario, verifica nombres y datos en fuentes primarias.
 - **Tropicos (Missouri Botanical Garden)** — https://www.tropicos.org/ · Imágenes de especímenes, mapas de densidad y de países, datos de floras (p. ej. Flora Mesoamericana).
 - **IUCN Red List** — https://www.iucnredlist.org/ · Evaluaciones con mapa de distribución y, a veces, fotografías; indica estado de conservación.
@@ -93,9 +95,9 @@
 
 | Si buscas… | Empieza por… | Advertencia |
 | --- | --- | --- |
-| Fotos de la especie o cultivar | RHS Find a Plant, Chicago Botanic, Missouri Botanical Garden, NC State, iNaturalist | Comprueba cultivar y clima; iNaturalist es ciudadano |
+| Fotos de la especie o cultivar | RHS Find a Plant, Chicago Botanic, Missouri Botanical Garden, NC State, iNaturalist, Pl@ntNet Identify | Comprueba cultivar y clima; iNaturalist y Pl@ntNet son ciudadanos |
 | Mapa de distribución nativa | POWO, floras regionales | No indica si crece bien en maceta ni plagas |
-| Observaciones actuales | GBIF, iNaturalist, EDDMapS | Sesgo de muestreo y posibles errores de identificación |
+| Observaciones actuales | GBIF, iNaturalist, Pl@ntNet/GeoPl@ntNet, EDDMapS | Sesgo de muestreo y posibles errores de identificación; los modelos de GeoPl@ntNet no son rango nativo |
 | Flora de tu región | Jepson, Flora of North America, Flora Iberica, PlantNET, VicFlora, FloraSA, FloraBase, NZFlora, Flora of Australia | Elige la flora del país/región correcta |
 | Diagnóstico de plaga o enfermedad | UC IPM, RHS Plant problems, Featured Creatures, BugGuide, IPM Images, APS | Clima, hospedante y región pueden no coincidir |
 | Propagación | Native Plant Network, RHS, extensión universitaria | Protocolos de plantas nativas/ornamentales; adapta a tu clima |

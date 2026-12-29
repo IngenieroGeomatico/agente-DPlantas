@@ -10,7 +10,7 @@ Objetivo: que cada afirmación relevante sea **trazable, honesta y proporcionada
 ## Flujo de búsqueda y lectura
 
 1. **Identifica el taxón** con `plantas_resolver_planta` / `plantas_ficha_planta` (nombre aceptado y sinónimos).
-2. **Define la pregunta**: ¿diagnóstico? ¿propagación? ¿sustrato? ¿toxicidad? ¿normativa?
+2. **Define la pregunta**: ¿diagnóstico? ¿propagación? ¿sustrato? ¿toxicidad? ¿normativa? Si necesita distribución, modelos geográficos o fotos con licencia, consulta `plantas_plantnet_geo`.
 3. **Busca literatura** con `plantas_buscar_literatura`:
    - Consultas en **inglés**, con nombre científico + término técnico: p. ej. *Monstera deliciosa root rot recovery*, *Syngonium podophyllum stem cutting rooting substrate*, *aroid indoor substrate aeration*, *calcium oxalate raphides Araceae cats*, *Tetranychus urticae biological control ornamental*.
    - Prueba sinónimos y nombres más amplios del grupo (*Araceae cuttings rooting media*, *indoor foliage light acclimation*).

@@ -15,7 +15,7 @@ from mcp.server.mcpserver import MCPServer
 
 from . import taxonomy
 from .http import SourceError
-from .sources import aspca, gbif, literature, web
+from .sources import aspca, gbif, literature, plantnet, web
 
 logging.basicConfig(
     stream=sys.stderr,
@@ -30,12 +30,15 @@ INSTRUCTIONS = """Servidor MCP de botánica y cuidado de plantas (fuentes abiert
 Flujo recomendado:
 1. Antes de responder sobre una planta concreta, llama a `resolver_planta` con el nombre común o científico.
    Si la resolución es a nivel de género, es ambigua o hay un cultivar no resuelto, indícalo y pide confirmación/foto.
-2. Usa `ficha_planta` para obtener taxonomía aceptada, sinónimos, rango nativo, descripciones botánicas y resúmenes.
-3. Para cuidados, diagnóstico o propagación, busca evidencia en `buscar_literatura` (prefiere consultas en inglés
+2. Usa `ficha_planta` para obtener taxonomía aceptada, sinónimos, rango nativo, descripciones botánicas, resúmenes
+   y ficha de Pl@ntNet (nombres comunes, imágenes con licencia, observaciones y enlaces).
+3. Para distribución geográfica, modelos de GeoPl@ntNet o fotos verificadas usa `plantnet_geo` (con `area` y,
+   opcionalmente, `latitud`/`longitud` para ocurrencias cercanas). Sus modelos cubren sobre todo flora europea.
+4. Para cuidados, diagnóstico o propagación, busca evidencia en `buscar_literatura` (prefiere consultas en inglés
    con el nombre científico y términos técnicos) y lee documentación oficial con `leer_fuente`.
-4. Para toxicidad de mascotas usa `toxicidad_mascotas` (ASPCA). Si no encuentra la especie, NO asumas que es no tóxica:
+5. Para toxicidad de mascotas usa `toxicidad_mascotas` (ASPCA). Si no encuentra la especie, NO asumas que es no tóxica:
    indica la incertidumbre y sugiere consultar ASPCA o un veterinario.
-5. Cita las fuentes (URL/DOI) y distingue la evidencia científica de la práctica hortícola extendida.
+6. Cita las fuentes (URL/DOI) y distingue la evidencia científica de la práctica hortícola extendida.
 Nunca inventes citas, cifras ni nombres científicos."""
 
 mcp = MCPServer("plantas", instructions=INSTRUCTIONS)
@@ -68,13 +71,137 @@ async def ficha_planta(nombre: str) -> str:
 
     Incluye taxonomía aceptada, sinónimos, nombres comunes, rango nativo (WCVP/POWO vía
     Catalogue of Life + localidades de GBIF), descripciones botánicas de GBIF, resúmenes
-    de Wikipedia en español e inglés, datos de iNaturalist y enlaces a las fuentes.
+    de Wikipedia en español e inglés, datos de iNaturalist, ficha de Pl@ntNet (nombres
+    comunes, sinónimos, imágenes por órgano con autor/licencia, observaciones, estado
+    IUCN y enlaces a Identify/GeoPl@ntNet) y enlaces a las fuentes.
     """
     try:
         return _dumps(await taxonomy.ficha_planta(nombre))
     except Exception as exc:  # noqa: BLE001
         logger.exception("Fallo en ficha_planta(%r)", nombre)
         return _dumps({"error": f"No se pudo obtener la ficha: {exc}", "consulta": nombre})
+
+
+@mcp.tool()
+async def plantnet_geo(
+    nombre: str,
+    area: str = "france",
+    latitud: float | None = None,
+    longitud: float | None = None,
+    limite: int = 5,
+) -> str:
+    """Consulta Pl@ntNet (ficha de especie, nombres, imágenes y enlaces) y GeoPl@ntNet.
+
+    Devuelve la ficha de la especie en Pl@ntNet (nombres comunes, sinónimos, imágenes con
+    autor/licencia, observaciones, estado IUCN y enlaces) y, si existe, los modelos de
+    distribución de GeoPl@ntNet para un área (códigos como `france`, `spain`, `belgium`,
+    `switzerland`). Con `latitud` y `longitud` añade las ocurrencias más cercanas del
+    modelo por defecto. Es complementaria a `ficha_planta`; úsala para distribución
+    geográfica, fotos verificadas o cuando interese contrastar con otro nomenclátor.
+    """
+    try:
+        return _dumps(await plantnet_geo_impl(nombre, area, latitud, longitud, limite))
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("Fallo en plantnet_geo(%r)", nombre)
+        return _dumps({"error": f"No se pudo consultar Pl@ntNet: {exc}", "consulta": nombre})
+
+
+async def plantnet_geo_impl(
+    nombre: str,
+    area: str = "france",
+    latitud: float | None = None,
+    longitud: float | None = None,
+    limite: int = 5,
+) -> dict[str, Any]:
+    core = await taxonomy._resolve_core(nombre)  # noqa: SLF001
+    result: dict[str, Any] = {"consulta": nombre, "area": (area or "france").strip().lower()}
+    if not core.get("resuelto"):
+        result.update(
+            {
+                "resuelto": False,
+                "avisos": core.get("avisos") or [],
+                "candidatos_alternativos": core.get("candidatos_alternativos") or [],
+            }
+        )
+        return result
+
+    result["resolucion"] = {
+        "nombre_cientifico": core.get("nombre_cientifico"),
+        "autoria": core.get("autoria"),
+        "rango": core.get("rango"),
+        "familia": core.get("familia"),
+        "enlaces": core.get("enlaces") or {},
+    }
+    gbif_final = core.get("_gbif") or {}
+    col_rec = core.get("_col") or {}
+    pn = await plantnet.lookup_species(
+        core.get("nombre_cientifico") or nombre,
+        author=core.get("autoria"),
+        aliases=[
+            gbif_final.get("nombre_cientifico"),
+            col_rec.get("etiqueta"),
+            core.get("consulta"),
+        ],
+        lang="es",
+    )
+    if not pn:
+        result["plantnet"] = {"encontrado": False}
+        result["avisos"] = [
+            "No se encontró una ficha exacta en Pl@ntNet para el nombre resuelto; "
+            "puede ser un híbrido, cultivar o especie ausente de su nomenclátor. "
+            "Prueba con el nombre científico completo con autoría o revisa el enlace de Identify."
+        ]
+        return result
+
+    result["plantnet"] = pn
+    area_code = result["area"]
+    full_name = f"{pn.get('nombre_cientifico') or ''} {pn.get('autoria') or ''}".strip()
+    models = await plantnet.geo_species_models(full_name, area_code)
+    geo: dict[str, Any] = {"area": area_code, "modelos_disponibles": models}
+    if not models:
+        geo["aviso"] = (
+            f"GeoPl@ntNet no tiene modelos de distribución para esta especie en «{area_code}». "
+            "Puede no estar en el catálogo de esa área (los modelos cubren sobre todo flora europea) "
+            "o el código de área no existir. Prueba con france, spain, belgium, switzerland, etc."
+        )
+        geo["enlace_mapa"] = pn.get("url_geo")
+    else:
+        chosen = next((m for m in models if m.get("por_defecto")), models[0])
+        geo["modelo_por_defecto"] = chosen
+        geo["enlace_mapa"] = plantnet.geo_map_url(area_code, chosen, lat=latitud, lon=longitud)
+        if latitud is not None and longitud is not None and chosen.get("label") is not None:
+            try:
+                occurrences = await plantnet.geo_nearest_occurrences(
+                    str(chosen["model_code"]),
+                    chosen["label"],
+                    float(longitud),
+                    float(latitud),
+                    limit=limite,
+                )
+                geo["ocurrencias_cercanas"] = {
+                    "modelo": chosen["model_code"],
+                    "coordenadas": {"latitud": latitud, "longitud": longitud},
+                    "resultados": occurrences,
+                }
+            except Exception as exc:  # noqa: BLE001
+                if "404" in str(exc):
+                    geo["ocurrencias_cercanas"] = {
+                        "modelo": chosen["model_code"],
+                        "coordenadas": {"latitud": latitud, "longitud": longitud},
+                        "resultados": [],
+                        "aviso": (
+                            "No se encontraron ocurrencias cercanas para esta especie en el "
+                            "modelo seleccionado (puede no haber registros en esa zona o el "
+                            "modelo no exponer ocurrencias)."
+                        ),
+                    }
+                else:
+                    geo["ocurrencias_cercanas"] = {"error": str(exc)}
+        else:
+            geo["nota"] = "Añade latitud y longitud para consultar las ocurrencias más cercanas."
+    result["geoplantnet"] = geo
+    result["enlace_geo"] = geo.get("enlace_mapa") or pn.get("url_geo")
+    return result
 
 
 @mcp.tool()

@@ -16,7 +16,7 @@ from .normalize import (
     tokens,
     truncate,
 )
-from .sources import col, gbif, inaturalist, wikipedia
+from .sources import col, gbif, inaturalist, plantnet, wikipedia
 
 _FAMILY_OR_ABOVE = {
     "family",
@@ -65,13 +65,22 @@ def _pick_inat(results: list[dict[str, Any]], query: str) -> tuple[dict[str, Any
     return top, pool
 
 
+def _with_hybrid_marker(canonical: str | None, scientific: str | None) -> str | None:
+    """Conserva el marcador de híbrido «×» que GBIF quita del nombre canónico."""
+    if canonical and not canonical.lstrip().startswith("×") and (scientific or "").lstrip().startswith("×"):
+        return f"× {canonical.lstrip()}"
+    return canonical
+
+
 def _gbif_accepted_name(match: dict[str, Any] | None) -> str | None:
     if not match:
         return None
     accepted = match.get("aceptado")
     if isinstance(accepted, dict):
-        return accepted.get("nombre_canonico") or accepted.get("nombre_cientifico")
-    return match.get("nombre_canonico") or match.get("nombre_cientifico")
+        canonical = accepted.get("nombre_canonico") or accepted.get("nombre_cientifico")
+        return _with_hybrid_marker(canonical, accepted.get("nombre_cientifico"))
+    canonical = match.get("nombre_canonico") or match.get("nombre_cientifico")
+    return _with_hybrid_marker(canonical, match.get("nombre_cientifico"))
 
 
 async def _attempt(query: str) -> dict[str, Any]:
@@ -232,23 +241,24 @@ async def _resolve_core(nombre: str) -> dict[str, Any]:
                 col_records = [exact] + [r for r in recs if r is not exact]
                 break
     col_rec = None
+    accepted_has_species = len(normalize_sci(accepted_name).split()) >= 2
     for r in col_records:
         if normalize_sci(r.get("nombre_cientifico") or "") == normalize_sci(accepted_name):
             col_rec = r
             break
     if col_rec is None and col_records:
         first = col_records[0]
-        if same_species(first.get("nombre_cientifico") or "", accepted_name) or same_genus(
-            first.get("nombre_cientifico") or "", accepted_name
+        first_name = first.get("nombre_cientifico") or ""
+        if same_species(first_name, accepted_name) or (
+            not accepted_has_species and same_genus(first_name, accepted_name)
         ):
             col_rec = first
     if col_rec and col_rec.get("nombre_cientifico"):
-        if normalize_sci(col_rec["nombre_cientifico"]) == normalize_sci(accepted_name) or same_species(
-            col_rec["nombre_cientifico"], accepted_name
-        ):
-            accepted_name = col_rec["nombre_cientifico"]
-        elif same_genus(col_rec["nombre_cientifico"], accepted_name):
-            accepted_name = col_rec["nombre_cientifico"]
+        col_name = col_rec["nombre_cientifico"]
+        # Solo adoptamos el nombre de COL si es la misma especie (o un rango
+        # inferior); nunca degradamos una especie resuelta a un género de COL.
+        if normalize_sci(col_name) == normalize_sci(accepted_name) or same_species(col_name, accepted_name):
+            accepted_name = col_name
 
     # 4) Datos de iNaturalist para nombres comunes y observaciones.
     accepted_is_species = len(normalize_sci(accepted_name).split()) >= 2
@@ -472,7 +482,20 @@ async def ficha_planta(nombre: str) -> dict[str, Any]:
     profile_task = gbif.full_profile(int(gbif_key)) if gbif_key else _none()
     wiki_task = wikipedia.summaries(accepted_name, common_name_es=common_es[0] if common_es else None)
     inat_task = inaturalist.get_taxon(int(inat_id), locale="es") if inat_id else _none()
-    profile, wiki, inat_detail = await asyncio.gather(profile_task, wiki_task, inat_task, return_exceptions=True)
+    plantnet_aliases = [
+        (gbif_final or {}).get("nombre_cientifico"),
+        (col_rec or {}).get("etiqueta"),
+        core.get("consulta"),
+    ]
+    plantnet_task = plantnet.lookup_species(
+        accepted_name,
+        author=core.get("autoria"),
+        aliases=plantnet_aliases,
+        lang="es",
+    )
+    profile, wiki, inat_detail, plantnet_detail = await asyncio.gather(
+        profile_task, wiki_task, inat_task, plantnet_task, return_exceptions=True
+    )
 
     warnings: list[str] = list(core.get("avisos") or [])
     if isinstance(profile, Exception):
@@ -483,9 +506,13 @@ async def ficha_planta(nombre: str) -> dict[str, Any]:
         wiki = {}
     if isinstance(inat_detail, Exception):
         inat_detail = None
+    if isinstance(plantnet_detail, Exception):
+        warnings.append(f"No se pudo consultar Pl@ntNet: {plantnet_detail}")
+        plantnet_detail = None
 
     profile = profile or {}
     wiki = wiki if isinstance(wiki, dict) else {}
+    plantnet_detail = plantnet_detail if isinstance(plantnet_detail, dict) else None
     gbif_tax = profile.get("taxonomia") or gbif_final or {}
     col_class = (col_rec or {}).get("clasificacion") or {}
 
@@ -511,11 +538,51 @@ async def ficha_planta(nombre: str) -> dict[str, Any]:
         "localidades_introducidas_gbif": (distribucion.get("introducidas") or [])[:15],
     }
 
+    common = dict(core.get("nombres_comunes") or {"es": [], "en": []})
+    if plantnet_detail:
+        common["es"] = dedupe_ci(
+            list(common.get("es") or []) + list(plantnet_detail.get("nombres_comunes") or []),
+            20,
+        )
+
+    enlaces = {
+        **(core.get("enlaces") or {}),
+        **({"wikipedia_es": wiki["es"]["url"]} if isinstance(wiki.get("es"), dict) else {}),
+        **({"wikipedia_en": wiki["en"]["url"]} if isinstance(wiki.get("en"), dict) else {}),
+    }
+    fuentes = [
+        {
+            "nombre": "Catalogue of Life / WCVP-POWO",
+            "url": (col_rec or {}).get("powo_url") or "https://www.catalogueoflife.org/",
+        },
+        {
+            "nombre": "GBIF Backbone Taxonomy",
+            "url": (profile or {}).get("url") or (core.get("enlaces") or {}).get("gbif"),
+        },
+        {
+            "nombre": "iNaturalist",
+            "url": (core.get("enlaces") or {}).get("inaturalist"),
+        },
+        {
+            "nombre": "Wikipedia",
+            "url": ((wiki.get("es") or {}).get("url") or (wiki.get("en") or {}).get("url")),
+        },
+    ]
+    if plantnet_detail:
+        if plantnet_detail.get("url_identify"):
+            enlaces["plantnet_identify"] = plantnet_detail["url_identify"]
+            fuentes.append(
+                {"nombre": "Pl@ntNet Identify", "url": plantnet_detail["url_identify"]}
+            )
+        if plantnet_detail.get("url_geo"):
+            enlaces["plantnet_geo"] = plantnet_detail["url_geo"]
+            fuentes.append({"nombre": "GeoPl@ntNet", "url": plantnet_detail["url_geo"]})
+
     result: dict[str, Any] = {
         "consulta": core.get("consulta"),
         "resuelto": True,
         "taxonomia": taxonomia,
-        "nombres_comunes": core.get("nombres_comunes"),
+        "nombres_comunes": common,
         "rango_nativo": rango_nativo,
         "descripcion_botanica_gbif": profile.get("descripciones") or [],
         "resumenes_wikipedia": wiki,
@@ -525,35 +592,14 @@ async def ficha_planta(nombre: str) -> dict[str, Any]:
             "nombre_comun_en": (inat_en or {}).get("nombre_comun"),
             "url": (core.get("enlaces") or {}).get("inaturalist"),
         },
+        "plantnet": plantnet_detail,
         "cultivar_o_descriptor_no_resuelto": core.get("cultivar_o_descriptor_no_resuelto"),
         "candidatos_alternativos": core.get("candidatos_alternativos") or [],
-        "enlaces": {
-            **(core.get("enlaces") or {}),
-            **({ "wikipedia_es": wiki["es"]["url"] } if isinstance(wiki.get("es"), dict) else {}),
-            **({ "wikipedia_en": wiki["en"]["url"] } if isinstance(wiki.get("en"), dict) else {}),
-        },
-        "fuentes": [
-            {
-                "nombre": "Catalogue of Life / WCVP-POWO",
-                "url": (col_rec or {}).get("powo_url") or "https://www.catalogueoflife.org/",
-            },
-            {
-                "nombre": "GBIF Backbone Taxonomy",
-                "url": (profile or {}).get("url") or (core.get("enlaces") or {}).get("gbif"),
-            },
-            {
-                "nombre": "iNaturalist",
-                "url": (core.get("enlaces") or {}).get("inaturalist"),
-            },
-            {
-                "nombre": "Wikipedia",
-                "url": ((wiki.get("es") or {}).get("url") or (wiki.get("en") or {}).get("url")),
-            },
-        ],
+        "enlaces": enlaces,
+        "fuentes": [f for f in fuentes if f.get("url")],
         "metodo_resolucion": core.get("metodo_resolucion"),
         "ids": ids,
     }
-    result["fuentes"] = [f for f in result["fuentes"] if f.get("url")]
     if warnings:
         result["avisos"] = warnings
     return result

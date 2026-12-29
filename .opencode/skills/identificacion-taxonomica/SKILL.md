@@ -19,7 +19,7 @@ Objetivo: partir de una identificación **fiable y trazable** antes de dar cuida
    - `cultivar_o_descriptor_no_resuelto`: término comercial o de cultivar que no forma parte del nombre botánico.
    - `candidatos_alternativos`: especies o géneros parecidos con los que podría haberse confundido.
    - `avisos`: léelos siempre y trasládalos a la respuesta cuando sean relevantes.
-   - `enlaces`: POWO, GBIF, iNaturalist para que la persona verifique.
+   - `enlaces`: POWO, GBIF, iNaturalist (y, en la ficha, `plantnet_identify` y `plantnet_geo`) para que la persona verifique.
 3. **Ficha** con `plantas_ficha_planta(nombre_cientifico)` cuando necesites sinónimos, morfología, rango nativo, hábitat o resúmenes para desambiguar o contextualizar.
 4. **Verificación adicional** (si hay duda real): busca morfología diagnóstica en fuentes botánicas o de extensión con `plantas_leer_fuente` o `websearch`; contrasta con la descripción de la persona/foto.
 
@@ -32,7 +32,7 @@ Objetivo: partir de una identificación **fiable y trazable** antes de dar cuida
 - **Ambigüedad por nombre común**: los nombres comunes varían por país y región. Si hay varios candidatos de familias distintas, explica la confusión (p. ej. «lengua de suegra» = *Dracaena trifasciata*; «lengua de vaca» puede ser *Gasteria* o *Sansevieria* según región).
 - **Siempre en español** y con el nombre científico en cursiva. Incluye familia y, si es útil, si es especie, género, variedad o cultivar.
 - Si la identificación es ambigua o a nivel de género, presenta una **tabla de candidatos** (nombre científico, nombre común, rasgo distintivo, confianza) con `salida-visual`; pide foto/descripción si no hay resolución suficiente.
-- Incluye los **enlaces de verificación y comparación visual** devueltos por `plantas_resolver_planta`/`plantas_ficha_planta` (iNaturalist, GBIF, POWO, Wikipedia) en formato Markdown; si hay candidatos, enlaza sus URLs de iNaturalist para que la persona compare fotos. No inventes enlaces.
+- Incluye los **enlaces de verificación y comparación visual** devueltos por `plantas_resolver_planta`/`plantas_ficha_planta` (iNaturalist, GBIF, POWO, Wikipedia, Pl@ntNet Identify) en formato Markdown; si hay candidatos, enlaza sus URLs de iNaturalist para que la persona compare fotos. Puedes usar `plantas_plantnet_geo` para fotos con licencia, nombres comunes adicionales y distribución cuando esté disponible. No inventes enlaces.
 
 ## Qué preguntar cuando falta información
 

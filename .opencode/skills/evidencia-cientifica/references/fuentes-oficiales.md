@@ -9,6 +9,8 @@
 - **Catalogue of Life / WCVP (POWO)**: taxonomía aceptada y distribución nativa; el MCP enlaza POWO vía COL. https://www.catalogueoflife.org/ · https://powo.science.kew.org/
 - **GBIF Backbone Taxonomy**: nombres aceptados, sinónimos, descripciones, distribución y metadatos. https://www.gbif.org/
 - **iNaturalist**: nombres comunes en español/inglés, observaciones, fotos para desambiguar. https://www.inaturalist.org/ (base ciudadana; no sustituye a un taxónomo).
+- **Pl@ntNet Identify**: fichas de especies con nombres comunes multilingües, sinónimos, imágenes etiquetadas por órgano con autor/licencia, observaciones y enlaces (GBIF, POWO, IPNI, EPPO, IUCN). https://identify.plantnet.org/ · Requiere nombre científico completo con autoría; la web puede mostrar una verificación anti-bots (Friendly Guard), por lo que el MCP obtiene la ficha del BFF público de GeoPl@ntNet y devuelve el enlace a Identify.
+- **GeoPl@ntNet**: modelos de distribución y ocurrencias de flora (sobre todo europea) por área y modelo, más fichas y visor cartográfico. https://geo.plantnet.org/ · API abierta `https://geo-api.plantnet.org/v2/` (vía `plantas_plantnet_geo`). Los modelos no equivalen a rango nativo; distingue observaciones ciudadanas de distribución modelada.
 - **World Flora Online**: https://www.worldfloraonline.org/
 - **IPNI (International Plant Names Index)**: autoría y publicación de nombres botánicos. https://www.ipni.org/
 - **Kew Science / Plants of the World Online**: monografías y floras.
