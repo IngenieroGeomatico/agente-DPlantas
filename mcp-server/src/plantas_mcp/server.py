@@ -15,7 +15,7 @@ from mcp.server.mcpserver import MCPServer
 
 from . import taxonomy
 from .http import SourceError
-from .sources import aspca, gbif, literature, plantnet, web
+from .sources import aspca, clima, gbif, literature, plantnet, web
 
 logging.basicConfig(
     stream=sys.stderr,
@@ -34,11 +34,14 @@ Flujo recomendado:
    y ficha de Pl@ntNet (nombres comunes, imágenes con licencia, observaciones y enlaces).
 3. Para distribución geográfica, modelos de GeoPl@ntNet o fotos verificadas usa `plantnet_geo` (con `area` y,
    opcionalmente, `latitud`/`longitud` para ocurrencias cercanas). Sus modelos cubren sobre todo flora europea.
-4. Para cuidados, diagnóstico o propagación, busca evidencia en `buscar_literatura` (prefiere consultas en inglés
+4. Para adaptar riego, heladas, calor y estacionalidad a una localidad, usa `geocodificar_lugar` si necesitas
+   coordenadas y `clima_local` con un lugar o latitud/longitud (previsión orientativa de Open-Meteo; no sustituye
+   avisos oficiales).
+5. Para cuidados, diagnóstico o propagación, busca evidencia en `buscar_literatura` (prefiere consultas en inglés
    con el nombre científico y términos técnicos) y lee documentación oficial con `leer_fuente`.
-5. Para toxicidad de mascotas usa `toxicidad_mascotas` (ASPCA). Si no encuentra la especie, NO asumas que es no tóxica:
+6. Para toxicidad de mascotas usa `toxicidad_mascotas` (ASPCA). Si no encuentra la especie, NO asumas que es no tóxica:
    indica la incertidumbre y sugiere consultar ASPCA o un veterinario.
-6. Cita las fuentes (URL/DOI) y distingue la evidencia científica de la práctica hortícola extendida.
+7. Cita las fuentes (URL/DOI) y distingue la evidencia científica de la práctica hortícola extendida.
 Nunca inventes citas, cifras ni nombres científicos."""
 
 mcp = MCPServer("plantas", instructions=INSTRUCTIONS)
@@ -73,7 +76,8 @@ async def ficha_planta(nombre: str) -> str:
     Catalogue of Life + localidades de GBIF), descripciones botánicas de GBIF, resúmenes
     de Wikipedia en español e inglés, datos de iNaturalist, ficha de Pl@ntNet (nombres
     comunes, sinónimos, imágenes por órgano con autor/licencia, observaciones, estado
-    IUCN y enlaces a Identify/GeoPl@ntNet) y enlaces a las fuentes.
+    IUCN y enlaces a Identify/GeoPl@ntNet) y enlaces a las fuentes. Para adaptar los
+    cuidados al clima local usa `clima_local` o `geocodificar_lugar`.
     """
     try:
         return _dumps(await taxonomy.ficha_planta(nombre))
@@ -202,6 +206,158 @@ async def plantnet_geo_impl(
     result["geoplantnet"] = geo
     result["enlace_geo"] = geo.get("enlace_mapa") or pn.get("url_geo")
     return result
+
+
+@mcp.tool()
+async def geocodificar_lugar(lugar: str, limite: int = 5) -> str:
+    """Geocodifica un lugar (ciudad, región o país) con Open-Meteo Geocoding.
+
+    Devuelve coordenadas, país, región, elevación, zona horaria y población de hasta
+    `limite` coincidencias (máximo 10). Si no hay resultados devuelve `encontrado: false`.
+    Úsala para obtener coordenadas o cuando `clima_local` necesite precisar la localidad.
+    """
+    try:
+        return _dumps(await clima.geocode(lugar, limit=limite))
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("Fallo en geocodificar_lugar(%r)", lugar)
+        return _dumps({"error": f"No se pudo geocodificar el lugar: {exc}", "consulta": lugar})
+
+
+@mcp.tool()
+async def clima_local(
+    lugar: str | None = None,
+    latitud: float | None = None,
+    longitud: float | None = None,
+    dias: int = 7,
+) -> str:
+    """Previsión meteorológica actual y diaria (Open-Meteo) para adaptar los cuidados.
+
+    Acepta un `lugar` (se geocodifica) o `latitud`/`longitud`. Devuelve condiciones
+    actuales, previsión diaria (temperaturas, lluvia, viento, UV, salida/puesta de sol)
+    y avisos orientativos para heladas, frío o calor extremo. La previsión es orientativa
+    y no sustituye los avisos meteorológicos oficiales.
+    """
+    try:
+        return _dumps(
+            await clima_local_impl(lugar=lugar, latitud=latitud, longitud=longitud, dias=dias)
+        )
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("Fallo en clima_local(%r, %r, %r)", lugar, latitud, longitud)
+        return _dumps(
+            {
+                "error": f"No se pudo consultar el clima: {exc}",
+                "consulta": {"lugar": lugar, "latitud": latitud, "longitud": longitud},
+            }
+        )
+
+
+async def clima_local_impl(
+    lugar: str | None = None,
+    latitud: float | None = None,
+    longitud: float | None = None,
+    dias: int = 7,
+) -> dict[str, Any]:
+    consulta: dict[str, Any] = {
+        "lugar": lugar,
+        "latitud": latitud,
+        "longitud": longitud,
+        "dias": dias,
+    }
+    if latitud is not None and longitud is not None:
+        try:
+            lat = float(latitud)
+            lon = float(longitud)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Latitud y longitud deben ser números") from exc
+        if not (-90.0 <= lat <= 90.0):
+            raise ValueError("La latitud debe estar entre -90 y 90")
+        if not (-180.0 <= lon <= 180.0):
+            raise ValueError("La longitud debe estar entre -180 y 180")
+        clima_res = await clima.forecast(lat, lon, days=dias)
+        ubicacion = {
+            "nombre": lugar or f"{lat}, {lon}",
+            "latitud": lat,
+            "longitud": lon,
+            "origen": "coordenadas",
+        }
+        return {
+            "encontrado": True,
+            "consulta": consulta,
+            "ubicacion": ubicacion,
+            "clima": clima_res,
+            "fuentes": [clima_res["fuente"]],
+        }
+
+    if not lugar or not lugar.strip():
+        return {
+            "encontrado": False,
+            "consulta": consulta,
+            "aviso": (
+                "Indica un lugar (ciudad, región o país) o proporciona latitud y longitud "
+                "para consultar el clima."
+            ),
+        }
+
+    geo = await clima.geocode(lugar, limit=5)
+    if not geo.get("encontrado"):
+        return {
+            "encontrado": False,
+            "consulta": consulta,
+            "aviso": (
+                f"No se encontró ninguna localidad para «{lugar}». Prueba con el nombre de una "
+                "ciudad acompañado del país o aporta latitud y longitud."
+            ),
+            "fuentes": [geo.get("fuente")] if geo.get("fuente") else [],
+        }
+
+    resultados = geo.get("resultados") or []
+    primera = resultados[0]
+    try:
+        lat = float(primera["latitud"])
+        lon = float(primera["longitud"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise SourceError(
+            "La geocodificación devolvió una localidad sin coordenadas válidas"
+        ) from exc
+    clima_res = await clima.forecast(lat, lon, days=dias)
+    ubicacion = {
+        "nombre": primera.get("nombre"),
+        "pais": primera.get("pais"),
+        "codigo_pais": primera.get("codigo_pais"),
+        "region": primera.get("region"),
+        "subregion": primera.get("subregion"),
+        "latitud": lat,
+        "longitud": lon,
+        "elevacion": primera.get("elevacion"),
+        "zona_horaria": primera.get("zona_horaria"),
+        "poblacion": primera.get("poblacion"),
+        "origen": "geocodificacion",
+    }
+    fuentes = [geo["fuente"], clima_res["fuente"]]
+    out: dict[str, Any] = {
+        "encontrado": True,
+        "consulta": consulta,
+        "ubicacion": ubicacion,
+        "clima": clima_res,
+        "fuentes": fuentes,
+    }
+    if len(resultados) > 1:
+        out["advertencia"] = (
+            f"Se encontraron {len(resultados)} localidades para «{lugar}»; se usó la primera "
+            f"({ubicacion.get('nombre')}, {ubicacion.get('pais') or 'país desconocido'}). "
+            "Si no es la correcta, especifica ciudad y país o usa latitud y longitud."
+        )
+        out["coincidencias"] = [
+            {
+                "nombre": r.get("nombre"),
+                "pais": r.get("pais"),
+                "region": r.get("region"),
+                "latitud": r.get("latitud"),
+                "longitud": r.get("longitud"),
+            }
+            for r in resultados[:3]
+        ]
+    return out
 
 
 @mcp.tool()

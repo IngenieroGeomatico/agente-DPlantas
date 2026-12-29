@@ -13,9 +13,9 @@ Ejemplos de preguntas que resuelve:
 
 ```text
 .
-├── opencode.jsonc                  # Configuración OpenCode: agente por defecto + MCP "plantas"
+├── opencode.jsonc                  # Configuración OpenCode: agente por defecto + MCP "plantas" y "playwright"
 ├── .opencode/
-│   ├── agents/botanica.md          # Agente primario (sin permisos de edición/shell)
+│   ├── agents/botanica.md          # Agente primario (sin permisos de edición/shell ni acciones peligrosas de Playwright)
 │   ├── commands/                   # Comandos slash: /diagnostico, /esqueje, /ficha-planta, /toxicidad, /cuidados
 │   └── skills/                     # 8 skills con protocolos y referencias (Markdown)
 │       ├── identificacion-taxonomica/
@@ -30,13 +30,13 @@ Ejemplos de preguntas que resuelve:
     ├── pyproject.toml
     ├── uv.lock
     ├── src/plantas_mcp/
-    │   ├── server.py               # 6 herramientas MCP (stdio)
+    │   ├── server.py               # 8 herramientas MCP (stdio)
     │   ├── taxonomy.py             # Resolución taxonómica y ficha consolidada
     │   ├── normalize.py
     │   ├── http.py                 # Cliente httpx con caché TTL y reintentos
     │   └── sources/                # GBIF, Catalogue of Life, iNaturalist, Wikipedia,
-    │                               # Pl@ntNet/GeoPl@ntNet, OpenAlex, Europe PMC,
-    │                               # ASPCA, lectura web/PDF
+    │                               # Pl@ntNet/GeoPl@ntNet, Open-Meteo (geocodificación
+    │                               # y clima), OpenAlex, Europe PMC, ASPCA, lectura web/PDF
     └── tests/                      # Pruebas unitarias + integración (APIs reales y stdio)
 ```
 
@@ -44,6 +44,7 @@ Ejemplos de preguntas que resuelve:
 
 - [OpenCode](https://opencode.ai/) (probado con v2.5.0).
 - [uv](https://docs.astral.sh/uv/) y Python ≥ 3.11 (uv gestiona el entorno; el proyecto se ha probado con Python 3.13).
+- [Node.js](https://nodejs.org/) 20 o superior con `npx` para el servidor MCP local de Playwright (`@playwright/mcp`).
 - Conexión a internet para consultar las APIs (las respuestas se cachean en memoria mientras el servidor está activo).
 - No se necesita ninguna clave API. Opcionalmente se puede definir `OPENALEX_MAILTO` (buena práctica de cortesía con OpenAlex) o `OPENALEX_API_KEY`.
 
@@ -59,13 +60,30 @@ cd ..
 opencode
 ```
 
-`opencode.jsonc` fija el agente `botanica` como agente por defecto y registra el servidor MCP `plantas` con:
+`opencode.jsonc` fija el agente `botanica` como agente por defecto y registra dos servidores MCP locales (`codemode: false`): `plantas` y `playwright`.
 
 ```jsonc
-"command": ["uv", "run", "--project", "mcp-server", "--frozen", "plantas-mcp"]
+"plantas": {
+  "command": ["uv", "run", "--project", "mcp-server", "--frozen", "plantas-mcp"]
+},
+"playwright": {
+  "command": [
+    "npx", "-y", "@playwright/mcp@latest",
+    "--headless", "--isolated", "--block-service-workers",
+    "--output-dir", "/tmp/opencode/playwright-mcp"
+  ]
+}
 ```
 
-Al arrancar, OpenCode inicia el servidor MCP por stdio y expone las herramientas directamente como `plantas_resolver_planta`, `plantas_ficha_planta`, `plantas_plantnet_geo`, `plantas_buscar_literatura`, `plantas_leer_fuente` y `plantas_toxicidad_mascotas` (`codemode: false`). El agente tiene denegados los permisos de edición y shell: no modifica archivos ni ejecuta comandos, solo consulta el MCP y las herramientas web integradas de OpenCode (`websearch`, `webfetch`).
+Al arrancar, OpenCode inicia ambos servidores MCP por stdio. El servidor `plantas` expone las herramientas `plantas_resolver_planta`, `plantas_ficha_planta`, `plantas_plantnet_geo`, `plantas_geocodificar_lugar`, `plantas_clima_local`, `plantas_buscar_literatura`, `plantas_leer_fuente` y `plantas_toxicidad_mascotas`. El servidor `playwright` expone `playwright_browser_*` para consultar páginas que requieren JavaScript o bloquean descargas directas (con base en [Playwright MCP](https://github.com/microsoft/playwright-mcp)).
+
+La primera vez que se use Playwright puede hacer falta instalar el navegador Chromium (no se descarga al instalar el MCP):
+
+```bash
+npx playwright install chromium
+```
+
+El agente tiene denegados los permisos de edición, shell y las acciones peligrosas de Playwright (`playwright_browser_file_upload`, `playwright_browser_evaluate`, `playwright_browser_run_code`, `playwright_browser_fill_form`): no modifica archivos ni ejecuta comandos, y usa Playwright solo para leer páginas botánicas/oficiales bloqueadas por JS o anti-bots, sin subir archivos, rellenar formularios ni ejecutar JS. Se apoya también en las herramientas web integradas de OpenCode (`websearch`, `webfetch`).
 
 Puedes preguntar en lenguaje natural o usar los comandos slash:
 
@@ -85,16 +103,22 @@ opencode mcp list
 
 Si OpenCode ya estaba abierto al crear la configuración, recarga la sesión (o reinícialo) para que cargue el agente y el MCP del proyecto.
 
-## Herramientas MCP (`plantas`)
+## Herramientas MCP (`plantas`, 8 herramientas)
 
 | Herramienta | Qué hace |
 | --- | --- |
 | `resolver_planta(nombre)` | Resuelve nombre común o científico → nombre aceptado, autoría, rango, familia, rango nativo, nombres comunes, enlaces (POWO/GBIF/iNaturalist), candidatos alternativos y avisos. Detecta cultivares/descriptores no resueltos (p. ej. `singonio confetti` → *Syngonium podophyllum* + aviso) y sinónimos (*Sansevieria trifasciata* → *Dracaena trifasciata*). |
 | `ficha_planta(nombre)` | Ficha botánica consolidada: taxonomía, sinónimos, rango nativo (WCVP/POWO vía Catalogue of Life + localidades GBIF), descripciones botánicas, resúmenes de Wikipedia (es/en), datos de iNaturalist, ficha de **Pl@ntNet** (nombres comunes, sinónimos, imágenes por órgano con autor/licencia, observaciones, estado IUCN y enlaces a Identify/GeoPl@ntNet) y enlaces. |
 | `plantnet_geo(nombre, area, latitud, longitud, limite)` | Consulta **Pl@ntNet Identify** (vía el BFF público de GeoPl@ntNet) y **GeoPl@ntNet**: ficha de especie, imágenes con licencia y modelos de distribución por área (p. ej. `france`, `spain`, `belgium`, `switzerland`). Con coordenadas añade las ocurrencias más cercanas del modelo por defecto y un enlace al visor del mapa. |
+| `geocodificar_lugar(lugar, limite)` | Geocodifica un lugar con **Open-Meteo Geocoding** y devuelve hasta `limite` coincidencias (máx. 10) con nombre, país, código de país, región, subregión, latitud, longitud, elevación, zona horaria y población. Si no hay resultados devuelve `encontrado: false` sin lanzar error. |
+| `clima_local(lugar, latitud, longitud, dias)` | Previsión actual y diaria (1–16 días) con **Open-Meteo Forecast**: temperatura, humedad, sensación térmica, precipitación, viento, nubosidad, código WMO/descripción, máximas/mínimas, probabilidad de lluvia, UV y salida/puesta de sol. Si se dan coordenadas las usa; si no, geocodifica `lugar` (avisa si hay varias coincidencias). Incluye resumen con totales y `avisos` orientativos (helada, frío, calor, lluvia, UV). |
 | `buscar_literatura(consulta, limite, desde, solo_acceso_abierto)` | Busca artículos en **OpenAlex** y **Europe PMC** (inglés recomendado + nombre científico), con autores, revista, año, DOI/URL, acceso abierto, citas y resumen. Deduplica y limita a 15 resultados. |
 | `leer_fuente(url, max_caracteres, inicio)` | Descarga y extrae texto limpio de HTML, PDF o texto (trafilatura/BeautifulSoup/pypdf), con paginación. Valida la URL contra SSRF (solo http/https, puertos 80/443, sin credenciales, solo IP públicas) y limita tamaño (8 MB). |
 | `toxicidad_mascotas(nombre, nombres_comunes)` | Resuelve la planta y consulta la ficha pública de **ASPCA Animal Poison Control** (probando slugs de nombres comunes, sinónimos y nombre científico, y validando el nombre científico de la ficha). Devuelve toxicidad por perros/gatos/caballos, principios tóxicos, signos clínicos, fuente y aviso de emergencia. Si no hay ficha, lo indica y advierte de que no debe asumirse que sea segura. |
+
+### Herramientas MCP (`playwright`)
+
+El servidor local `playwright` inicia `@playwright/mcp` en modo headless, aislado y bloqueando service workers, con salida en `/tmp/opencode/playwright-mcp`. Expone herramientas `playwright_browser_*` (navegación, snapshot, lectura de consola/red, capturas, clics/pulsaciones puntuales) para consultar páginas botánicas u oficiales que dependen de JavaScript o bloquean clientes HTTP. En el agente `botanica` están denegadas la subida de archivos, la evaluación/ejecución de código JS y el relleno de formularios; no debe usarse para eludir CAPTCHAs ni restricciones de acceso.
 
 ## Skills del agente
 
@@ -143,10 +167,11 @@ Se usan APIs y sitios públicos sin clave:
 - **Wikipedia** (API REST): resúmenes en español e inglés (fuente terciaria, solo contexto).
 - **OpenAlex** y **Europe PMC**: literatura científica.
 - **ASPCA Animal Poison Control**: fichas de plantas tóxicas/no tóxicas.
-- **Páginas oficiales** vía `leer_fuente` / `websearch` / `webfetch`: extensión universitaria (NCSU, Clemson, Penn State, UF IFAS…), RHS, UC IPM, USDA, servicios de toxicología.
+- **Open-Meteo Geocoding** (`https://geocoding-api.open-meteo.com/v1/search`, docs: `https://open-meteo.com/en/docs/geocoding-api`) y **Open-Meteo Forecast** (`https://api.open-meteo.com/v1/forecast`, docs: `https://open-meteo.com/en/docs`): geocodificación y previsión meteorológica sin clave; atribución a [Open-Meteo](https://open-meteo.com/) (datos CC BY 4.0).
+- **Páginas oficiales** vía `leer_fuente` / `websearch` / `webfetch`: extensión universitaria (NCSU, Clemson, Penn State, UF IFAS…), RHS, UC IPM, USDA, servicios de toxicología. Si una página requiere JavaScript o bloquea la descarga directa, puede leerse con **Playwright MCP** ([microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp)) en modo de solo lectura; Playwright es una herramienta de acceso, no una fuente científica.
 - **Fuentes gráficas oficiales**: POWO, GBIF, iNaturalist, floras regionales, jardines botánicos, extensión universitaria, RHS, UC IPM, EPPO, Bugwood, APS, ASPCA, HTA, etc.; catálogo completo en `.opencode/skills/evidencia-cientifica/references/fuentes-graficas.md`.
 
-Limitaciones conocidas: POWO y World Flora Online bloquean peticiones automatizadas (Cloudflare) y no se consultan en vivo (se enlazan a través de Catalogue of Life); `identify.plantnet.org` está protegido por una verificación anti-bots (Friendly Guard), así que la ficha se obtiene del BFF público de GeoPl@ntNet y se enlaza Identify para abrirlo en el navegador; Pl@ntNet exige el nombre científico completo con autoría (los híbridos con «×» y cultivares pueden requerir variantes) y sus modelos de GeoPl@ntNet cubren sobre todo flora europea; la ficha de ASPCA se obtiene por scraping y puede cambiar su HTML; OpenAlex tiene límites de peticiones compartidos por IP; las pruebas específicas por cultivar son escasas y el agente debe marcar la incertidumbre.
+Limitaciones conocidas: POWO y World Flora Online bloquean peticiones automatizadas (Cloudflare) y no se consultan en vivo (se enlazan a través de Catalogue of Life); `identify.plantnet.org` está protegido por una verificación anti-bots (Friendly Guard), así que la ficha se obtiene del BFF público de GeoPl@ntNet y se enlaza Identify para abrirlo en el navegador; Pl@ntNet exige el nombre científico completo con autoría (los híbridos con «×» y cultivares pueden requerir variantes) y sus modelos de GeoPl@ntNet cubren sobre todo flora europea; la ficha de ASPCA se obtiene por scraping y puede cambiar su HTML; OpenAlex tiene límites de peticiones compartidos por IP; la previsión de Open-Meteo es orientativa (no sustituye avisos meteorológicos oficiales) y la geocodificación puede devolver varias localidades homónimas, por lo que conviene precisar con país o coordenadas; las pruebas específicas por cultivar son escasas y el agente debe marcar la incertidumbre. Playwright MCP puede requerir la descarga previa de Chromium (`npx playwright install chromium`), algunas webs siguen bloqueando navegadores headless o exigen CAPTCHA, y no es un mecanismo para saltar captchas ni restricciones; además, su primera ejecución con `npx -y` necesita red para descargar el paquete.
 
 ## Usar el servidor MCP en otros clientes
 
@@ -183,10 +208,11 @@ uv run plantas-mcp
 ```bash
 cd mcp-server
 
-# Pruebas unitarias (rápidas, sin red)
+# Pruebas unitarias (rápidas, sin red; incluye Open-Meteo con HTTP simulado)
 uv run pytest
 
-# Pruebas de integración (llaman a APIs reales y arrancan el servidor MCP por stdio)
+# Pruebas de integración (llaman a APIs reales, incluida geocodificación/clima de Madrid,
+# y arrancan el servidor MCP por stdio)
 uv run pytest -m integration
 ```
 

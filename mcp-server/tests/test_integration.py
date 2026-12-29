@@ -91,7 +91,13 @@ async def test_mcp_stdio_lista_herramientas_y_resuelve_planta():
     by_id = {r.get("id"): r for r in responses}
     assert 1 in by_id and "result" in by_id[1]
     tool_names = {t["name"] for t in by_id[2]["result"]["tools"]}
-    assert {"resolver_planta", "plantnet_geo", "toxicidad_mascotas"} <= tool_names
+    assert {
+        "resolver_planta",
+        "plantnet_geo",
+        "toxicidad_mascotas",
+        "geocodificar_lugar",
+        "clima_local",
+    } <= tool_names
     content = by_id[3]["result"]["content"][0]["text"]
     payload = json.loads(content)
     assert payload["resuelto"] is True
@@ -154,3 +160,19 @@ async def test_plantnet_ficha_y_geo_en_vivo():
     assert geo["geoplantnet"]["modelos_disponibles"]
     assert geo["geoplantnet"]["modelo_por_defecto"]["model_code"] in {"cubes-eu-1", "sat-eu-1"}
     assert geo["geoplantnet"]["ocurrencias_cercanas"]["resultados"]
+
+
+@pytest.mark.asyncio
+async def test_geocodificacion_y_clima_madrid_en_vivo():
+    from plantas_mcp import server
+
+    geocode = await server.clima.geocode("Madrid")
+    assert geocode["encontrado"] is True
+    assert geocode["resultados"]
+    assert geocode["resultados"][0]["nombre"] == "Madrid"
+
+    clima = await server.clima_local_impl(lugar="Madrid", dias=3)
+    assert clima["encontrado"] is True
+    assert clima["ubicacion"]["nombre"]
+    assert len(clima["clima"]["dias"]) == 3
+    assert clima["clima"]["dias"][0]["fecha"]

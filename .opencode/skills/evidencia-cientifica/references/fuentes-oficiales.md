@@ -16,6 +16,15 @@
 - **Kew Science / Plants of the World Online**: monografías y floras.
 - **Wikipedia/Wikispecies/Wikimedia Commons**: contexto y galería; terciario, verificar datos en fuentes primarias.
 
+## Meteorología y geocodificación (contexto orientativo)
+
+- **Open-Meteo Geocoding**: https://open-meteo.com/en/docs/geocoding-api · API `https://geocoding-api.open-meteo.com/v1/search` (vía `plantas_geocodificar_lugar`). Sin clave; atribución a Open-Meteo (https://open-meteo.com/).
+- **Open-Meteo Forecast**: https://open-meteo.com/en/docs · API `https://api.open-meteo.com/v1/forecast` (vía `plantas_clima_local`). Previsión orientativa con código WMO, temperaturas, lluvia, viento, UV y salida/puesta de sol; **no sustituye los avisos meteorológicos oficiales** (AEMET, servicios nacionales o protección civil). Atribución: datos de Open-Meteo, CC BY 4.0.
+
+## Acceso a documentación con JavaScript
+
+- **Playwright MCP** (servidor local `playwright` en OpenCode): https://github.com/microsoft/playwright-mcp · herramientas `playwright_browser_*` en modo headless y aislado. Úsalo solo para leer páginas botánicas u oficiales que requieren JavaScript o bloquean clientes HTTP; no es una fuente científica y no debe emplearse para subir archivos, rellenar formularios, ejecutar JS, iniciar sesión ni eludir CAPTCHAs o restricciones. Cita la URL oficial de la página consultada, no la herramienta.
+
 ## Literatura científica
 
 - **OpenAlex**: https://openalex.org/ (metadatos, acceso abierto, citas; vía `plantas_buscar_literatura`).

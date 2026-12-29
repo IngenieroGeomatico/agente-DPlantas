@@ -6,13 +6,15 @@ import json
 from plantas_mcp import server, taxonomy
 
 
-def test_server_expone_las_seis_herramientas():
+def test_server_expone_las_herramientas():
     tools = asyncio.run(server.mcp.list_tools())
     names = {t.name for t in tools}
     assert {
         "resolver_planta",
         "ficha_planta",
         "plantnet_geo",
+        "geocodificar_lugar",
+        "clima_local",
         "buscar_literatura",
         "leer_fuente",
         "toxicidad_mascotas",

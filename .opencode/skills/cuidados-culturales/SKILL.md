@@ -15,6 +15,7 @@ Objetivo: traducir la ecología de la planta y la evidencia disponible en **paut
    - `references/sustratos.md`: componentes, mezclas, drenaje, macetas y trasplante.
    - `references/riego-fertilizacion.md`: cómo decidir cuándo regar, calidad del agua, abono y lavado de sales.
 3. **Buscar evidencia** con `plantas_buscar_literatura` (p. ej. *indoor foliage light intensity photosynthesis*, *aroid substrate aeration*, *fertilizer rate container ornamental*, *fluoride Dracaena leaf tip*) y lee fuentes oficiales de extensión universitaria/RHS/UC IPM con `plantas_leer_fuente`.
+   - Si necesitas adaptar riego, heladas, calor o estacionalidad a la localidad, consulta `plantas_clima_local` (previsión orientativa de Open-Meteo; no sustituye avisos oficiales) y, si falta la localidad, `plantas_geocodificar_lugar`.
 4. **Contextualizar**: pregunta o explicita hemisferio/clima, interior/exterior, orientación de ventana, luz artificial, calefacción/aire acondicionado, tipo de maceta/sustrato, agua disponible, mascotas/niños, nivel de experiencia.
 5. **Responder con**: resumen de condiciones ideales; riego (cómo saber cuándo y cómo, no solo «cada X días»); luz práctica; sustrato y maceta; temperatura/humedad; fertilización; trasplante; poda/soporte; ajustes estacionales (verano/invierno, hemisferios); errores frecuentes; fuentes. Incluye el bloque visual de `salida-visual`: panel de condiciones (luz, riego, sustrato, temperatura, humedad) y calendario estacional cuando aplique.
 

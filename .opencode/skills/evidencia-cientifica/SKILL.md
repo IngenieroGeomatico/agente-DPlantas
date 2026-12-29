@@ -1,6 +1,6 @@
 ---
 name: evidencia-cientifica
-description: Cómo buscar, evaluar, contrastar y citar fuentes botánicas y hortícolas (OpenAlex, Europe PMC, extensión universitaria, RHS, UC IPM, POWO, ASPCA), jerarquía de evidencia, límites y cómo distinguir ciencia de práctica hortícola. Úsala para fundamentar respuestas y citar correctamente.
+description: Cómo buscar, evaluar, contrastar y citar fuentes botánicas y hortícolas (OpenAlex, Europe PMC, extensión universitaria, RHS, UC IPM, POWO, ASPCA, Open-Meteo, Playwright para páginas con JS), jerarquía de evidencia, límites y cómo distinguir ciencia de práctica hortícola. Úsala para fundamentar respuestas y citar correctamente.
 ---
 
 # Evidencia y fuentes
@@ -16,9 +16,10 @@ Objetivo: que cada afirmación relevante sea **trazable, honesta y proporcionada
    - Prueba sinónimos y nombres más amplios del grupo (*Araceae cuttings rooting media*, *indoor foliage light acclimation*).
    - Usa `solo_acceso_abierto: true` si quieres textos completos; `desde` para actualidad; `limite` 4–10.
    - Lee títulos, año, revista, DOI, acceso abierto y resumen. No cites un artículo por el título: lee el resumen y, si es posible, el texto completo (URL OA o PDF con `plantas_leer_fuente`).
-4. **Lee fuentes oficiales** con `plantas_leer_fuente(url, max_caracteres, inicio)` para extraer texto limpio y paginar; usa `websearch`/`webfetch` para localizar páginas o normativa actual.
-5. **Contrasta al menos 2 fuentes independientes** cuando sea posible (p. ej. un artículo + una ficha de extensión). Si no hay evidencia específica, dilo explícitamente y explica de qué grupo/estudio extrapolas.
-6. **Cita en la respuesta** con autor/organización, título, año (si aplica), URL o DOI y fecha de consulta cuando corresponda. Usa enlaces reales obtenidos de las herramientas; nunca construyas DOI/URL «a ojo».
+4. **Lee fuentes oficiales** con `plantas_leer_fuente(url, max_caracteres, inicio)` para extraer texto limpio y paginar; usa `websearch`/`webfetch` para localizar páginas o normativa actual. Si una página oficial depende de JavaScript o bloquea la descarga directa, puedes abrirla con las herramientas de solo lectura de Playwright (`playwright_browser_navigate`, `playwright_browser_snapshot`), sin subir archivos, rellenar formularios ni ejecutar JS, y sin intentar saltar CAPTCHAs; cita siempre la URL oficial concreta. Playwright es un medio de acceso a la documentación, no una fuente científica.
+5. **Contexto climático** (si procede): `plantas_geocodificar_lugar` y `plantas_clima_local` (Open-Meteo) aportan coordenadas y una previsión orientativa para heladas, calor, lluvia o estacionalidad. No son evidencia científica ni sustituyen avisos meteorológicos oficiales; cítalos como datos orientativos de Open-Meteo.
+6. **Contrasta al menos 2 fuentes independientes** cuando sea posible (p. ej. un artículo + una ficha de extensión). Si no hay evidencia específica, dilo explícitamente y explica de qué grupo/estudio extrapolas.
+7. **Cita en la respuesta** con autor/organización, título, año (si aplica), URL o DOI y fecha de consulta cuando corresponda. Usa enlaces reales obtenidos de las herramientas; nunca construyas DOI/URL «a ojo».
 
 ## Jerarquía de evidencia (orientativa)
 
