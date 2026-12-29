@@ -14,6 +14,7 @@ AMARC = {
     "synonyms": ["× Crindonna memoria-corsii Ragion."],
     "links": [
         "https://identify.plantnet.org/es/k-world-flora/species/%C3%97%20Amarcrinum%20memoria-corsii%20(Ragion.)%20H.E.Moore/data",
+        "https://plantuse.plantnet.org/en/Amarcrinum_memoria-corsii",
         "https://www.gbif.org/species/4013973",
         "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:77155759-1",
     ],
@@ -70,6 +71,7 @@ def test_summarize_species_extrae_ficha_estable():
     assert res["gbif_id"] == 4013973
     assert res["eppo_code"] == "AMCME"
     assert res["url_identify"].startswith("https://identify.plantnet.org/es/")
+    assert res["url_plantuse"] == "https://plantuse.plantnet.org/en/Amarcrinum_memoria-corsii"
     assert res["url_geo"] == "https://geo.plantnet.org/en"
     by_organ = [i["organo"] for i in res["imagenes"]]
     assert by_organ == ["habit", "flower", "flower"]
@@ -101,6 +103,36 @@ class FakeHTTP:
                     raise value
                 return value
         raise SourceError(f"La fuente {url} respondió con error HTTP 404")
+
+
+def test_fallback_identify_url_y_geo_explorer():
+    assert plantnet.fallback_identify_url("", "Autor") is None
+    assert plantnet.geo_explorer_url() == "https://geo.plantnet.org/en"
+    url = plantnet.fallback_identify_url(
+        "Epipremnum aureum", "(Linden & André) G.S.Bunting", lang="es"
+    )
+    assert url == (
+        "https://identify.plantnet.org/es/k-world-flora/species/"
+        "Epipremnum%20aureum%20%28Linden%20%26%20Andr%C3%A9%29%20G.S.Bunting/data"
+    )
+    assert plantnet.fallback_identify_url("Monstera deliciosa") == (
+        "https://identify.plantnet.org/es/k-world-flora/species/"
+        "Monstera%20deliciosa/data"
+    )
+
+
+def test_summarize_species_sin_plantuse_ni_identify_en_links():
+    data = {
+        "species": {"name": "Monstera deliciosa", "author": "Liebm."},
+        "links": ["https://www.gbif.org/species/2868241"],
+    }
+    res = plantnet.summarize_species(data, lang="es")
+    assert res["url_plantuse"] is None
+    assert res["url_identify"] == (
+        "https://identify.plantnet.org/es/k-world-flora/species/"
+        "Monstera%20deliciosa%20Liebm./data"
+    )
+    assert res["url_geo"] == "https://geo.plantnet.org/en"
 
 
 @pytest.mark.asyncio
@@ -247,6 +279,8 @@ async def test_plantnet_geo_impl_combina_ficha_y_modelos(monkeypatch):
         "Amarcrinum memoria-corsii", area="france", latitud=48.85, longitud=2.35, limite=2
     )
     assert res["plantnet"]["nombre_cientifico"] == "× Amarcrinum memoria-corsii"
+    assert res["enlace_identify"].startswith("https://identify.plantnet.org/es/")
+    assert res["enlace_plantuse"] == "https://plantuse.plantnet.org/en/Amarcrinum_memoria-corsii"
     assert res["geoplantnet"]["modelo_por_defecto"]["model_code"] == "cubes-eu-1"
     assert res["geoplantnet"]["ocurrencias_cercanas"]["resultados"][0]["distancia_m"] == 10.0
     assert "layerId=161" in res["enlace_geo"]
@@ -261,3 +295,183 @@ async def test_plantnet_geo_impl_sin_resolucion(monkeypatch):
     res = await server.plantnet_geo_impl("planta inventada")
     assert res["resuelto"] is False
     assert res["avisos"] == ["No resuelto"]
+
+
+@pytest.mark.asyncio
+async def test_plantnet_geo_impl_lookup_fallido_mantiene_referencias(monkeypatch):
+    async def fake_core(nombre):
+        return {
+            "consulta": nombre,
+            "resuelto": True,
+            "nombre_cientifico": "Epipremnum aureum",
+            "autoria": "(Linden & André) G.S.Bunting",
+            "rango": "especie",
+            "familia": "Araceae",
+            "enlaces": {"gbif": "https://www.gbif.org/species/2868241"},
+        }
+
+    async def fake_lookup(*args, **kwargs):
+        return None
+
+    monkeypatch.setattr(taxonomy, "_resolve_core", fake_core)
+    monkeypatch.setattr(plantnet, "lookup_species", fake_lookup)
+
+    res = await server.plantnet_geo_impl("Epipremnum aureum", area="france")
+    assert res["plantnet"]["encontrado"] is False
+    assert "identify.plantnet.org" in res["enlace_identify"]
+    assert res["enlace_identify"] == res["plantnet"]["url_identify"]
+    assert res["enlace_geo"] == res["plantnet"]["url_geo"]
+    assert res["enlace_geo"] == "https://geo.plantnet.org/en"
+
+
+def _core_resuelto(**overrides):
+    core = {
+        "consulta": "Epipremnum aureum",
+        "resuelto": True,
+        "nombre_cientifico": "Epipremnum aureum",
+        "autoria": "(Linden & André) G.S.Bunting",
+        "rango": "especie",
+        "familia": "Araceae",
+        "genero": "Epipremnum",
+        "orden": "Alismatales",
+        "clase": "Liliopsida",
+        "nombres_comunes": {"es": ["potos"], "en": ["golden pothos"]},
+        "enlaces": {
+            "powo": "https://powo.science.kew.org/taxon/x",
+            "gbif": "https://www.gbif.org/species/2868241",
+            "inaturalist": "https://www.inaturalist.org/taxa/1",
+        },
+        "ids": {"gbif_key": 2868241, "col_id": None, "inat_id": None},
+        "candidatos_alternativos": [],
+        "avisos": [],
+        "_gbif": {"nombre_cientifico": "Epipremnum aureum"},
+        "_col": {"etiqueta": "Epipremnum aureum", "powo_url": "https://powo.science.kew.org/taxon/x"},
+        "_inat_es": None,
+        "_inat_en": {},
+    }
+    core.update(overrides)
+    return core
+
+
+def _pn_ficha():
+    return plantnet.summarize_species(AMARC, lang="es")
+
+
+@pytest.mark.asyncio
+async def test_resolver_planta_incluye_enlaces_plantnet(monkeypatch):
+    async def fake_core(nombre):
+        return _core_resuelto()
+
+    async def fake_lookup(*args, **kwargs):
+        pn = _pn_ficha()
+        pn["url_plantuse"] = "https://plantuse.plantnet.org/en/Amarcrinum_memoria-corsii"
+        return pn
+
+    monkeypatch.setattr(taxonomy, "_resolve_core", fake_core)
+    monkeypatch.setattr(plantnet, "lookup_species", fake_lookup)
+
+    res = await taxonomy.resolver_planta("Epipremnum aureum")
+    assert res["plantnet_encontrado"] is True
+    assert res["enlaces"]["plantnet_identify"].startswith("https://identify.plantnet.org/es/")
+    assert res["enlaces"]["plantuse"] == "https://plantuse.plantnet.org/en/Amarcrinum_memoria-corsii"
+    assert res["enlaces"]["plantnet_geo"] == "https://geo.plantnet.org/en"
+    assert res["enlaces"]["powo"] == "https://powo.science.kew.org/taxon/x"
+    assert res["enlaces"]["gbif"] == "https://www.gbif.org/species/2868241"
+    assert res["enlaces"]["inaturalist"] == "https://www.inaturalist.org/taxa/1"
+    assert "plantnet" not in res
+    assert not any(k.startswith("_") for k in res)
+
+
+@pytest.mark.asyncio
+async def test_resolver_planta_lookup_fallido_usa_fallback(monkeypatch):
+    async def fake_core(nombre):
+        return _core_resuelto()
+
+    async def fake_lookup(*args, **kwargs):
+        raise SourceError("HTTP 500")
+
+    monkeypatch.setattr(taxonomy, "_resolve_core", fake_core)
+    monkeypatch.setattr(plantnet, "lookup_species", fake_lookup)
+
+    res = await taxonomy.resolver_planta("Epipremnum aureum")
+    assert res["plantnet_encontrado"] is False
+    assert res["enlaces"]["plantnet_identify"] == plantnet.fallback_identify_url(
+        "Epipremnum aureum", "(Linden & André) G.S.Bunting"
+    )
+    assert "identify.plantnet.org" in res["enlaces"]["plantnet_identify"]
+    assert res["enlaces"]["plantnet_geo"] == "https://geo.plantnet.org/en"
+    assert "plantuse" not in res["enlaces"]
+    assert any("Pl@ntNet" in a for a in res["avisos"])
+
+
+@pytest.mark.asyncio
+async def test_ficha_planta_lookup_fallido_mantiene_enlaces_plantnet(monkeypatch):
+    async def fake_core(nombre):
+        return _core_resuelto()
+
+    async def fake_lookup(*args, **kwargs):
+        return None
+
+    async def fake_profile(gbif_key):
+        return {}
+
+    async def fake_summaries(*args, **kwargs):
+        return {}
+
+    async def fake_inat(*args, **kwargs):
+        return {}
+
+    monkeypatch.setattr(taxonomy, "_resolve_core", fake_core)
+    monkeypatch.setattr(plantnet, "lookup_species", fake_lookup)
+    monkeypatch.setattr(taxonomy.gbif, "full_profile", fake_profile)
+    monkeypatch.setattr(taxonomy.wikipedia, "summaries", fake_summaries)
+    monkeypatch.setattr(taxonomy.inaturalist, "get_taxon", fake_inat)
+
+    res = await taxonomy.ficha_planta("Epipremnum aureum")
+    assert res["resuelto"] is True
+    assert res["plantnet"]["encontrado"] is False
+    assert res["plantnet"]["url_identify"] == plantnet.fallback_identify_url(
+        "Epipremnum aureum", "(Linden & André) G.S.Bunting"
+    )
+    assert res["plantnet"]["url_geo"] == "https://geo.plantnet.org/en"
+    assert "identify.plantnet.org" in res["enlaces"]["plantnet_identify"]
+    assert res["enlaces"]["plantnet_geo"] == "https://geo.plantnet.org/en"
+    assert "plantuse" not in res["enlaces"]
+    nombres_fuentes = [f["nombre"] for f in res["fuentes"]]
+    assert "Pl@ntNet Identify" in nombres_fuentes
+    assert "GeoPl@ntNet" in nombres_fuentes
+    assert "PlantUse" not in nombres_fuentes
+
+
+@pytest.mark.asyncio
+async def test_ficha_planta_incluye_plantuse_en_enlaces_y_fuentes(monkeypatch):
+    async def fake_core(nombre):
+        return _core_resuelto()
+
+    async def fake_lookup(*args, **kwargs):
+        pn = _pn_ficha()
+        pn["url_plantuse"] = "https://plantuse.plantnet.org/en/Amarcrinum_memoria-corsii"
+        return pn
+
+    async def fake_profile(gbif_key):
+        return {}
+
+    async def fake_summaries(*args, **kwargs):
+        return {}
+
+    async def fake_inat(*args, **kwargs):
+        return {}
+
+    monkeypatch.setattr(taxonomy, "_resolve_core", fake_core)
+    monkeypatch.setattr(plantnet, "lookup_species", fake_lookup)
+    monkeypatch.setattr(taxonomy.gbif, "full_profile", fake_profile)
+    monkeypatch.setattr(taxonomy.wikipedia, "summaries", fake_summaries)
+    monkeypatch.setattr(taxonomy.inaturalist, "get_taxon", fake_inat)
+
+    res = await taxonomy.ficha_planta("Epipremnum aureum")
+    assert res["enlaces"]["plantuse"] == "https://plantuse.plantnet.org/en/Amarcrinum_memoria-corsii"
+    assert "identify.plantnet.org" in res["enlaces"]["plantnet_identify"]
+    assert "geo.plantnet.org" in res["enlaces"]["plantnet_geo"]
+    assert any(f["nombre"] == "PlantUse" for f in res["fuentes"])
+    assert any(f["nombre"] == "Pl@ntNet Identify" for f in res["fuentes"])
+    assert any(f["nombre"] == "GeoPl@ntNet" for f in res["fuentes"])

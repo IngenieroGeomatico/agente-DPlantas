@@ -1,15 +1,17 @@
-"""Pl@ntNet Identify y GeoPl@ntNet: fichas de especie, imágenes y modelos de distribución.
+"""Pl@ntNet Identify, PlantUse y GeoPl@ntNet: fichas de especie, imágenes y modelos.
 
 Endpoints públicos sin clave usados:
 - `https://geo.plantnet.org/bff/species/{nombre completo}`: ficha de especie que
   alimenta las fichas y el buscador de GeoPl@ntNet (nombres comunes, sinónimos,
-  imágenes con autor/licencia, observaciones, IUCN y enlaces).
+  imágenes con autor/licencia, observaciones, IUCN y enlaces a Identify, PlantUse,
+  GBIF, POWO, EPPO e IPNI).
 - `https://geo-api.plantnet.org/v2/...`: API de GeoPl@ntNet (modelos de distribución,
   ocurrencias cercanas y catálogo por área).
 
 La web `identify.plantnet.org` puede mostrar una verificación anti-bots (Friendly Guard)
 a clientes automatizados; por eso se consulta la ficha equivalente a través de GeoPl@ntNet
-y se devuelve el enlace a Identify para abrirlo en el navegador.
+y se devuelve el enlace a Identify para abrirlo en el navegador. También se enlaza
+PlantUse (`plantuse.plantnet.org`) y el explorador de GeoPl@ntNet (`/en`).
 """
 
 from __future__ import annotations
@@ -85,12 +87,25 @@ def candidate_names(
     return raw
 
 
-def _identify_url(links: list[str], name: str, author: str | None, lang: str) -> str:
+def fallback_identify_url(name: str, author: str | None = None, lang: str = "es") -> str | None:
+    """Construye el enlace a Pl@ntNet Identify con el nombre aceptado como fallback."""
+    base = " ".join((name or "").split())
+    if not base:
+        return None
+    full = f"{base} {author or ''}".strip()
+    return f"{IDENTIFY_BASE}/{lang}/k-world-flora/species/{quote(full, safe='')}/data"
+
+
+def geo_explorer_url(lang: str = "en") -> str:
+    """Explorador de GeoPl@ntNet (el idioma `/es` no existe; usar `/en`)."""
+    return f"{GEO_BASE}/{lang}"
+
+
+def _identify_url(links: list[str], name: str, author: str | None, lang: str) -> str | None:
     for link in links:
         if "identify.plantnet.org" in link and "/species/" in link:
             return link
-    full = f"{name} {author or ''}".strip()
-    return f"{IDENTIFY_BASE}/{lang}/k-world-flora/species/{quote(full, safe='')}/data"
+    return fallback_identify_url(name, author, lang)
 
 
 def summarize_species(data: dict[str, Any], *, lang: str = "es") -> dict[str, Any]:
@@ -100,6 +115,10 @@ def summarize_species(data: dict[str, Any], *, lang: str = "es") -> dict[str, An
     author = (species.get("author") or "").strip() or None
     links = [str(x) for x in (data.get("links") or []) if x]
     identify_url = _identify_url(links, name, author, lang)
+    plantuse_url = next(
+        (link for link in links if "plantuse.plantnet.org" in link),
+        None,
+    )
 
     images: list[dict[str, Any]] = []
     seen_images: set[str] = set()
@@ -183,7 +202,8 @@ def summarize_species(data: dict[str, Any], *, lang: str = "es") -> dict[str, An
         "taxref_id": taxref.get("id") if isinstance(taxref, dict) else None,
         "necesita_revision": bool(data.get("needRevision")),
         "url_identify": identify_url,
-        "url_geo": f"{GEO_BASE}/en",
+        "url_plantuse": plantuse_url,
+        "url_geo": geo_explorer_url(),
         "enlaces_relacionados": related,
     }
 

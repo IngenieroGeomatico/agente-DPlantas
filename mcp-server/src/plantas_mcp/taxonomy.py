@@ -460,6 +460,52 @@ async def _safe(coro: Any) -> Any:
 async def resolver_planta(nombre: str) -> dict[str, Any]:
     """Resuelve un nombre común o científico a taxonomía aceptada con fuentes abiertas."""
     result = await _resolve_core(nombre)
+    if result.get("resuelto"):
+        accepted_name = result.get("nombre_cientifico") or nombre
+        autoria = result.get("autoria")
+        gbif_final = result.get("_gbif") or {}
+        col_rec = result.get("_col") or {}
+        pn: Any = None
+        try:
+            pn = await _safe(
+                plantnet.lookup_species(
+                    accepted_name,
+                    author=autoria,
+                    aliases=[
+                        gbif_final.get("nombre_cientifico"),
+                        col_rec.get("etiqueta"),
+                        result.get("consulta") or nombre,
+                    ],
+                    lang="es",
+                )
+            )
+        except Exception:  # noqa: BLE001
+            pn = None
+        if not (isinstance(pn, dict) and pn.get("encontrado") is not False and pn.get("nombre_cientifico")):
+            pn = None
+
+        links = dict(result.get("enlaces") or {})
+        identify_url = plantnet.fallback_identify_url(accepted_name, autoria)
+        geo_url = plantnet.geo_explorer_url()
+        if pn:
+            identify_url = pn.get("url_identify") or identify_url
+            geo_url = pn.get("url_geo") or geo_url
+            if pn.get("url_plantuse"):
+                links["plantuse"] = pn["url_plantuse"]
+            result["plantnet_encontrado"] = True
+        else:
+            result["plantnet_encontrado"] = False
+            warnings = list(result.get("avisos") or [])
+            warnings.append(
+                "No se pudo verificar la ficha de Pl@ntNet para el nombre aceptado; "
+                "el enlace a Pl@ntNet Identify se construyó con el nombre aceptado "
+                "y puede requerir autoría o variantes del nombre."
+            )
+            result["avisos"] = warnings
+        if identify_url:
+            links["plantnet_identify"] = identify_url
+        links["plantnet_geo"] = geo_url
+        result["enlaces"] = links
     # Retiramos claves internas antes de devolver.
     return {k: v for k, v in result.items() if not k.startswith("_")}
 
@@ -550,7 +596,18 @@ async def ficha_planta(nombre: str) -> dict[str, Any]:
         **({"wikipedia_es": wiki["es"]["url"]} if isinstance(wiki.get("es"), dict) else {}),
         **({"wikipedia_en": wiki["en"]["url"]} if isinstance(wiki.get("en"), dict) else {}),
     }
-    fuentes = [
+    identify_url = (plantnet_detail or {}).get("url_identify") or plantnet.fallback_identify_url(
+        accepted_name, core.get("autoria")
+    )
+    geo_url = (plantnet_detail or {}).get("url_geo") or plantnet.geo_explorer_url()
+    plantuse_url = (plantnet_detail or {}).get("url_plantuse")
+    if identify_url:
+        enlaces["plantnet_identify"] = identify_url
+    if plantuse_url:
+        enlaces["plantuse"] = plantuse_url
+    enlaces["plantnet_geo"] = geo_url
+
+    fuentes: list[dict[str, Any]] = [
         {
             "nombre": "Catalogue of Life / WCVP-POWO",
             "url": (col_rec or {}).get("powo_url") or "https://www.catalogueoflife.org/",
@@ -568,15 +625,27 @@ async def ficha_planta(nombre: str) -> dict[str, Any]:
             "url": ((wiki.get("es") or {}).get("url") or (wiki.get("en") or {}).get("url")),
         },
     ]
-    if plantnet_detail:
-        if plantnet_detail.get("url_identify"):
-            enlaces["plantnet_identify"] = plantnet_detail["url_identify"]
-            fuentes.append(
-                {"nombre": "Pl@ntNet Identify", "url": plantnet_detail["url_identify"]}
-            )
-        if plantnet_detail.get("url_geo"):
-            enlaces["plantnet_geo"] = plantnet_detail["url_geo"]
-            fuentes.append({"nombre": "GeoPl@ntNet", "url": plantnet_detail["url_geo"]})
+
+    def _add_fuente(nombre_fuente: str, url: str | None) -> None:
+        if not url:
+            return
+        if any(f.get("url") == url for f in fuentes):
+            return
+        fuentes.append({"nombre": nombre_fuente, "url": url})
+
+    _add_fuente("Pl@ntNet Identify", identify_url)
+    _add_fuente("PlantUse", plantuse_url)
+    _add_fuente("GeoPl@ntNet", geo_url)
+
+    plantnet_data: dict[str, Any] = (
+        plantnet_detail
+        if plantnet_detail
+        else {
+            "encontrado": False,
+            "url_identify": identify_url,
+            "url_geo": geo_url,
+        }
+    )
 
     result: dict[str, Any] = {
         "consulta": core.get("consulta"),
@@ -592,7 +661,7 @@ async def ficha_planta(nombre: str) -> dict[str, Any]:
             "nombre_comun_en": (inat_en or {}).get("nombre_comun"),
             "url": (core.get("enlaces") or {}).get("inaturalist"),
         },
-        "plantnet": plantnet_detail,
+        "plantnet": plantnet_data,
         "cultivar_o_descriptor_no_resuelto": core.get("cultivar_o_descriptor_no_resuelto"),
         "candidatos_alternativos": core.get("candidatos_alternativos") or [],
         "enlaces": enlaces,

@@ -34,6 +34,8 @@ Flujo recomendado:
    y ficha de Pl@ntNet (nombres comunes, imágenes con licencia, observaciones y enlaces).
 3. Para distribución geográfica, modelos de GeoPl@ntNet o fotos verificadas usa `plantnet_geo` (con `area` y,
    opcionalmente, `latitud`/`longitud` para ocurrencias cercanas). Sus modelos cubren sobre todo flora europea.
+   Devuelve los enlaces a Pl@ntNet Identify, PlantUse y GeoPl@ntNet (`enlace_identify`, `enlace_plantuse`,
+   `enlace_geo`), que también aparecen en `enlaces` de `resolver_planta`/`ficha_planta`.
 4. Para adaptar riego, heladas, calor y estacionalidad a una localidad, usa `geocodificar_lugar` si necesitas
    coordenadas y `clima_local` con un lugar o latitud/longitud (previsión orientativa de Open-Meteo; no sustituye
    avisos oficiales).
@@ -57,9 +59,10 @@ async def resolver_planta(nombre: str) -> str:
 
     Combina iNaturalist (nombres comunes en español/inglés), GBIF Backbone Taxonomy y
     Catalogue of Life/WCVP-POWO. Devuelve el nombre científico aceptado, autoría, rango,
-    familia, rango nativo, nombres comunes, enlaces (POWO, GBIF, iNaturalist), candidatos
-    alternativos y avisos (p. ej. cultivar no resuelto o coincidencia solo a nivel de género).
-    Úsala SIEMPRE antes de dar pautas específicas de una planta.
+    familia, rango nativo, nombres comunes, enlaces (POWO, GBIF, iNaturalist, Pl@ntNet
+    Identify, PlantUse y GeoPl@ntNet), candidatos alternativos y avisos (p. ej. cultivar
+    no resuelto o coincidencia solo a nivel de género). Úsala SIEMPRE antes de dar pautas
+    específicas de una planta.
     """
     try:
         return _dumps(await taxonomy.resolver_planta(nombre))
@@ -76,8 +79,10 @@ async def ficha_planta(nombre: str) -> str:
     Catalogue of Life + localidades de GBIF), descripciones botánicas de GBIF, resúmenes
     de Wikipedia en español e inglés, datos de iNaturalist, ficha de Pl@ntNet (nombres
     comunes, sinónimos, imágenes por órgano con autor/licencia, observaciones, estado
-    IUCN y enlaces a Identify/GeoPl@ntNet) y enlaces a las fuentes. Para adaptar los
-    cuidados al clima local usa `clima_local` o `geocodificar_lugar`.
+    IUCN y enlaces a Identify/PlantUse/GeoPl@ntNet) y enlaces a las fuentes. Los enlaces
+    a Pl@ntNet Identify y GeoPl@ntNet se incluyen siempre, aunque falle la verificación
+    de la ficha. Para adaptar los cuidados al clima local usa `clima_local` o
+    `geocodificar_lugar`.
     """
     try:
         return _dumps(await taxonomy.ficha_planta(nombre))
@@ -97,11 +102,14 @@ async def plantnet_geo(
     """Consulta Pl@ntNet (ficha de especie, nombres, imágenes y enlaces) y GeoPl@ntNet.
 
     Devuelve la ficha de la especie en Pl@ntNet (nombres comunes, sinónimos, imágenes con
-    autor/licencia, observaciones, estado IUCN y enlaces) y, si existe, los modelos de
-    distribución de GeoPl@ntNet para un área (códigos como `france`, `spain`, `belgium`,
-    `switzerland`). Con `latitud` y `longitud` añade las ocurrencias más cercanas del
-    modelo por defecto. Es complementaria a `ficha_planta`; úsala para distribución
-    geográfica, fotos verificadas o cuando interese contrastar con otro nomenclátor.
+    autor/licencia, observaciones, estado IUCN y enlaces) junto con los enlaces a
+    Pl@ntNet Identify (`enlace_identify`), PlantUse (`enlace_plantuse`) y GeoPl@ntNet
+    (`enlace_geo`), y, si existe, los modelos de distribución de GeoPl@ntNet para un área
+    (códigos como `france`, `spain`, `belgium`, `switzerland`). Con `latitud` y
+    `longitud` añade las ocurrencias más cercanas del modelo por defecto. Es
+    complementaria a `ficha_planta`; úsala para distribución geográfica, fotos
+    verificadas o cuando interese contrastar con otro nomenclátor. Si no hay ficha o
+    modelo, devuelve igualmente los enlaces de Identify y del explorador de GeoPl@ntNet.
     """
     try:
         return _dumps(await plantnet_geo_impl(nombre, area, latitud, longitud, limite))
@@ -149,7 +157,17 @@ async def plantnet_geo_impl(
         lang="es",
     )
     if not pn:
-        result["plantnet"] = {"encontrado": False}
+        accepted_name = core.get("nombre_cientifico") or nombre
+        fallback_url = plantnet.fallback_identify_url(accepted_name, core.get("autoria"))
+        geo_explorer = plantnet.geo_explorer_url()
+        result["plantnet"] = {
+            "encontrado": False,
+            "url_identify": fallback_url,
+            "url_geo": geo_explorer,
+        }
+        result["enlace_identify"] = fallback_url
+        result["enlace_plantuse"] = None
+        result["enlace_geo"] = geo_explorer
         result["avisos"] = [
             "No se encontró una ficha exacta en Pl@ntNet para el nombre resuelto; "
             "puede ser un híbrido, cultivar o especie ausente de su nomenclátor. "
@@ -158,6 +176,8 @@ async def plantnet_geo_impl(
         return result
 
     result["plantnet"] = pn
+    result["enlace_identify"] = pn.get("url_identify")
+    result["enlace_plantuse"] = pn.get("url_plantuse")
     area_code = result["area"]
     full_name = f"{pn.get('nombre_cientifico') or ''} {pn.get('autoria') or ''}".strip()
     models = await plantnet.geo_species_models(full_name, area_code)

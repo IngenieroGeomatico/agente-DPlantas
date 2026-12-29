@@ -32,12 +32,12 @@ Objetivo: que la persona **entienda el problema y el plan de un vistazo**, sin s
 El bloque visual de texto se complementa con **2–4 enlaces clicables a fuentes gráficas verificadas**, al final o en una sección breve «Para verlo en imágenes» / «Fuentes gráficas». Los enlaces no sustituyen a las fuentes escritas ni a la valoración del caso.
 
 - **Prioriza enlaces ya devueltos por las herramientas**:
-  - `plantas_resolver_planta` y `plantas_ficha_planta` → `enlaces.inaturalist` (fotos y observaciones), `enlaces.gbif` (mapa de observaciones), `enlaces.powo` (distribución nativa), `enlaces.wikipedia_es` / `enlaces.wikipedia_en` (imágenes de referencia), `enlaces.plantnet_identify` (fotos con autor/licencia de Pl@ntNet) y `enlaces.plantnet_geo` (visor de GeoPl@ntNet); `plantnet.imagenes` trae URLs por órgano con licencia y `candidatos_alternativos[].url` enlaza iNaturalist de candidatos para comparar fotos.
-  - `plantas_plantnet_geo` → `plantnet.url_identify` y `plantnet.imagenes` (fotos con licencia), `geoplantnet.enlace_mapa` (modelo de distribución del área, opcionalmente centrado en coordenadas) y `geoplantnet.ocurrencias_cercanas.resultados[].url` (registros concretos con fuente y distancia). Los modelos de GeoPl@ntNet cubren sobre todo flora europea y no equivalen a rango nativo ni a idoneidad de cultivo.
+  - `plantas_resolver_planta` y `plantas_ficha_planta` → `enlaces.inaturalist` (fotos y observaciones), `enlaces.gbif` (mapa de observaciones), `enlaces.powo` (distribución nativa), `enlaces.wikipedia_es` / `enlaces.wikipedia_en` (imágenes de referencia), `enlaces.plantnet_identify` (fotos con autor/licencia de Pl@ntNet), `enlaces.plantuse` (Pl@ntUse: usos, nombres populares y cultivares) y `enlaces.plantnet_geo` (visor de GeoPl@ntNet); `plantnet.imagenes` trae URLs por órgano con licencia y `candidatos_alternativos[].url` enlaza iNaturalist de candidatos para comparar fotos. Las referencias Pl@ntNet (Identify/PlantUse/GeoPl@ntNet) forman parte de los 2–4 enlaces cuando estén disponibles; incluye siempre al menos Identify y, si existe, PlantUse.
+  - `plantas_plantnet_geo` → `plantnet.url_identify`, `plantnet.url_plantuse` y `plantnet.imagenes` (fotos con licencia), `enlace_identify`/`enlace_plantuse`/`enlace_geo` (referencias Pl@ntNet), `geoplantnet.enlace_mapa` (modelo de distribución del área, opcionalmente centrado en coordenadas) y `geoplantnet.ocurrencias_cercanas.resultados[].url` (registros concretos con fuente y distancia). Los modelos de GeoPl@ntNet cubren sobre todo flora europea y no equivalen a rango nativo ni a idoneidad de cultivo; si no hay modelo para la especie, dilo y enlaza el explorador (`enlace_geo`) o GBIF/iNaturalist para las ocurrencias.
   - `plantas_toxicidad_mascotas` → `fuente.url` (ficha ASPCA, con foto y signos).
   - Literatura de acceso abierto → URL/DOI o PMC del artículo (figuras y tablas; indica que son figuras del estudio).
   - Guías oficiales de extensión universitaria, RHS, UC IPM, USDA/ASPCA → la página comprobada con `websearch`, `webfetch` o `plantas_leer_fuente` que tenga fotos, diagramas o tablas de diagnóstico.
-- **Catálogo de fuentes**: consulta `../evidencia-cientifica/references/fuentes-graficas.md` para elegir fuentes oficiales con fotos, mapas o ilustraciones (POWO, GBIF, iNaturalist, Pl@ntNet Identify/GeoPl@ntNet, floras regionales, jardines botánicos, extensión, RHS, UC IPM, EPPO, Bugwood, APS, ASPCA, HTA…) y sus límites.
+- **Catálogo de fuentes**: consulta `../evidencia-cientifica/references/fuentes-graficas.md` para elegir fuentes oficiales con fotos, mapas o ilustraciones (POWO, GBIF, iNaturalist, Pl@ntNet Identify/PlantUse/GeoPl@ntNet, floras regionales, jardines botánicos, extensión, RHS, UC IPM, EPPO, Bugwood, APS, ASPCA, HTA…) y sus límites.
 - **Nunca inventes URLs ni las construyas a mano**: usa solo URLs devueltas por las herramientas o abiertas y comprobadas. Si no hay enlace fiable, escribe «sin enlace gráfico verificado» o prescinde.
 - **Formato**: `[texto descriptivo](URL)` con una línea que explique qué se ve; evita la URL pelada como único texto, «haz clic aquí» o solo iconos. No incrustes imágenes remotas ni HTML `<img>`, salvo petición expresa y cliente compatible.
 - **Contexto**: las fotos de iNaturalist/GBIF/Wikipedia/Pl@ntNet son de la especie en general, no necesariamente del cultivar (`'Confetti'`, `'Thai Constellation'`); los mapas muestran observaciones, modelos de distribución o rango nativo, no cuidados. Dilo en una línea.
@@ -213,16 +213,16 @@ Escribe en la respuesta algo como:
 
 ```markdown
 **📷 Para ver fotos y mapas** (referencia de especie; el cultivar puede variar)
-- [Fotos de Monstera deliciosa en iNaturalist](https://www.inaturalist.org/taxa/122521) — hojas, porte y flores.
+- [Fotos de Monstera deliciosa en Pl@ntNet Identify](https://identify.plantnet.org/es/k-world-flora/species/Monstera%20deliciosa%20Liebm./data) — galería por órganos con autor y licencia (de la especie, no del cultivar).
+- [Pl@ntUse: Monstera deliciosa](https://plantuse.plantnet.org/en/Monstera_deliciosa) — usos, nombres populares y cultivares.
 - [Mapa de observaciones en GBIF](https://www.gbif.org/species/2868241) — registros de distribución.
 - [Rango nativo en POWO](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:87478-1) — distribución nativa.
-- [Wikipedia en español](https://es.wikipedia.org/wiki/Monstera_deliciosa) — imagen y descripción general.
 
 **📚 Guía visual oficial** (si existe y está verificada)
 - [Título de la guía](URL) — fotos/diagramas de diagnóstico.
 ```
 
-Estos enlaces son ejemplos reales devueltos por `plantas_ficha_planta` para *Monstera deliciosa*; no los reutilices para otras especies.
+Estos enlaces son ejemplos de referencias devueltas por `plantas_ficha_planta`/`plantas_resolver_planta` para *Monstera deliciosa*; no los reutilices para otras especies ni construyas URLs a mano.
 
 ## Ejemplo compacto (diagnóstico)
 

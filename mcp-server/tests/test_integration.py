@@ -147,11 +147,16 @@ async def test_plantnet_ficha_y_geo_en_vivo():
     assert pn and pn.get("encontrado") is True, ficha.get("avisos")
     assert pn["nombre_cientifico"] == "× Amarcrinum memoria-corsii"
     assert "identify.plantnet.org" in ficha["enlaces"]["plantnet_identify"]
+    assert "plantuse.plantnet.org" in ficha["enlaces"]["plantuse"]
     assert "geo.plantnet.org" in ficha["enlaces"]["plantnet_geo"]
 
     monstera = await taxonomy.ficha_planta("Monstera deliciosa")
     assert monstera["plantnet"]["observaciones"] > 0
     assert len(monstera["plantnet"]["nombres_comunes"]) > 5
+
+    resuelta = await taxonomy.resolver_planta("Monstera deliciosa")
+    assert "identify.plantnet.org" in resuelta["enlaces"]["plantnet_identify"]
+    assert "geo.plantnet.org" in resuelta["enlaces"]["plantnet_geo"]
 
     geo = await server.plantnet_geo_impl(
         "Urtica dioica", area="france", latitud=48.8566, longitud=2.3522, limite=2
